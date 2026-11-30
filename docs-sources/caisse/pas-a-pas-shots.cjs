@@ -206,7 +206,7 @@ const W = 1194, H = 834;
     await wait(800);
 
     // Ticket d'équipe payé en 3 parts (2 en espèces, 1 par Bancontact)
-    const team = (await api('tickets', { name: 'EQUIPE DISON A' })).ticket;
+    const team = (await api('tickets', { name: 'EQUIPE DISON 1' })).ticket;
     for (const [name, q] of [['Jupiler', 10], ['Carlsberg', 6], ['Eau plate', 5]]) for (let i = 0; i < q; i++) await api(`tickets/${team.id}/ligne`, { product_id: product(name), delta: 1 });
     await p.goto(`${BASE}/caisse?ticket=${team.id}`, { waitUntil: 'networkidle0' });
     await tap('#unlock');
