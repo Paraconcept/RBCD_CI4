@@ -35,7 +35,7 @@
     <div class="body" style="flex-direction:column;gap:5mm">
         <div class="flow">
             <div class="card"><div class="ico" style="width:12mm;height:12mm;font-size:5.5mm;background:var(--navy);color:var(--yellow);margin-bottom:3mm"><i class="fas fa-gear"></i></div><h3>Une fois pour toutes</h3>
-                <p><b>Catalogue</b> : catégories, produits, prix, TVA.<br><b>Paramètres</b> : numéro du premier ticket, pour suivre les tickets papier ; photos sur les touches (oui / non).<br><b>La tablette du bar</b> : l'autoriser une fois (page 9).</p></div>
+                <p><b>Catalogue</b> : catégories, produits, prix, TVA.<br><b>Paramètres</b> : numéro du premier ticket, pour suivre les tickets papier ; photos sur les touches (oui / non).<br><b>La tablette du bar</b> : l'autoriser une fois (page 10).</p></div>
             <div class="card"><div class="ico" style="width:12mm;height:12mm;font-size:5.5mm;background:var(--navy);color:var(--yellow);margin-bottom:3mm"><i class="fas fa-cash-register"></i></div><h3>À chaque service, au bar</h3>
                 <p>Le barman <b>ouvre</b> le service, tient un <b>ticket par client</b>, puis <b>clôture</b> : récapitulatif imprimé et argent dans l'enveloppe. Mode d'emploi : <b>How to caisse</b>.</p></div>
             <div class="card"><div class="ico" style="width:12mm;height:12mm;font-size:5.5mm;background:var(--navy);color:var(--yellow);margin-bottom:3mm"><i class="fas fa-scale-balanced"></i></div><h3>Chaque semaine, le trésorier</h3>
@@ -44,7 +44,7 @@
         <div class="two">
             <div class="col">
                 <div class="note"><p><b>Un service = une enveloppe</b> — Nom : <b>E</b> + jour-mois + rang du service dans la journée. Un seul service du soir le 20 octobre : <b>E20-10-01</b>. Un service l'après-midi puis un le soir : <b>E20-10-01</b> puis <b>E20-10-02</b>.</p></div>
-                <div class="note green"><p><b>Rien n'est jamais supprimé</b> — Les tickets sont numérotés à la suite, sans trou ; un ticket annulé reste visible avec l'heure, le barman et la raison. Un service clôturé est figé. Seule exception : un service d'essai (page 6).</p></div>
+                <div class="note green"><p><b>Rien n'est jamais supprimé</b> — Les tickets sont numérotés à la suite, sans trou ; un ticket annulé reste visible avec l'heure, le barman et la raison. Chaque mouvement est inscrit au <b>journal</b> (page 8). Un service clôturé est figé. Seule exception : un service d'essai (page 6), effacé avec son journal.</p></div>
             </div>
             <div class="col">
                 <div class="note orange"><p><b>Accès</b> — La caisse s'ouvre aux <b>membres du comité connectés</b> et aux <b>appareils autorisés</b> (la tablette du bar), comme les marquoirs. Pour un internaute, elle n'existe pas.</p></div>
@@ -62,7 +62,7 @@
         <div class="col" style="flex:0 0 62mm"><img class="small-shot" src="img/a00_menu.png" alt="" style="height:160mm;object-fit:cover;object-position:50% 64%"></div>
         <div class="col wide">
             <ul class="steps">
-                <li><b>Services &amp; enveloppes</b> : la liste des services de l'année, avec les espèces attendues, le Bancontact et le récapitulatif imprimable de chacun (page 6) ; les tickets d'un service et la correction d'un paiement (page 7).</li>
+                <li><b>Services &amp; enveloppes</b> : la liste des services de l'année, avec les espèces attendues, le Bancontact et le récapitulatif imprimable de chacun (page 6) ; les tickets d'un service et la correction d'un paiement (page 7) ; le journal de chaque service (page 8).</li>
                 <li><b>Catalogue</b> : les onglets de la caisse et leurs produits, chacun dans une case de la grille 4 × 4 (page 4).</li>
                 <li><b>Clients</b> : les noms proposés à la création d'un ticket, les doublons à fusionner (page 5).</li>
                 <li><b>Ouvrir la caisse</b> : la caisse dans un nouvel onglet, pour la consulter ou dépanner depuis un ordinateur.</li>
@@ -126,7 +126,7 @@
                 <li><i class="fas fa-list" style="color:#007bff"></i> (ou le numéro d'enveloppe) affiche les <b>tickets du service</b>, pour corriger un paiement (page 7).</li>
                 <li><i class="fas fa-print" style="color:#17a2b8"></i> ouvre le <b>récapitulatif</b> du service (le document glissé dans l'enveloppe), à réimprimer au besoin.</li>
                 <li><i class="fas fa-lock" style="color:#d39e00"></i> clôture un <b>service oublié</b> (barman parti sans clôturer). S'il reste des tickets ouverts, il faut d'abord les régler ou les annuler à la caisse.</li>
-                <li><i class="fas fa-trash" style="color:#dc3545"></i> efface un <b>service d'essai</b> (démonstration, test d'une tablette) avec ses tickets et les clients créés pour l'occasion. Seul le <b>dernier</b> service a ce bouton : recommencez pour en effacer plusieurs.</li>
+                <li><i class="fas fa-trash" style="color:#dc3545"></i> efface un <b>service d'essai</b> (démonstration, test d'une tablette) avec ses tickets, son journal et les clients créés pour l'occasion. Seul le <b>dernier</b> service a ce bouton : recommencez pour en effacer plusieurs.</li>
             </ul>
             <div class="note orange"><p>Le sélecteur d'<b>année</b> en haut à droite donne les totaux de l'année en bas du tableau.</p></div>
         </div>
@@ -153,15 +153,34 @@
     <footer class="foot"><span>RBC Disonais · <b>Guide du comité — caisse du bar</b></span><span>7</span></footer>
 </section>
 
+<!-- ============================ 6. JOURNAL ============================ -->
+<section class="page">
+    <header class="head"><div class="num">6</div><div><h1>Le journal de la caisse</h1><p>Services &amp; enveloppes › un service › Journal — chaque mouvement des tickets</p></div><img src="img/ecusson.png" alt=""></header>
+    <div class="body">
+        <div class="col wide"><img class="shot crop" style="height:118mm" src="img/a05_journal.png" alt=""></div>
+        <div class="col text">
+            <ul class="steps">
+                <li>Chaque toucher de la caisse y laisse une ligne : date, heure, <b>barman</b> du service, <b>client</b> du ticket et mouvement (<b>+1</b> Coca, <b>−1</b> Fanta, ticket payé, <b>ticket annulé</b> avec son contenu et sa valeur, paiement corrigé). Rien ne s'y modifie ni ne s'efface.</li>
+                <li>Bouton <b>Journal</b> sur la page des tickets d'un service ; un clic sur un <b>numéro de ticket</b> ne montre que lui.</li>
+                <li>Un retrait fait <b>5 minutes ou plus</b> après l'ajout du produit est marqué <span class="tag" style="background:#ffc107;color:#1b2233">tardif</span>, sur fond jaune ; un ticket annulé est sur fond rouge.</li>
+                <li><b>Retraits, annulations et corrections</b> ne garde que ces lignes.</li>
+            </ul>
+            <div class="note"><p>Un retrait <b>juste après l'ajout</b> est en général une faute de frappe corrigée : il est enregistré aussi, l'heure permet d'en juger.</p></div>
+            <div class="note orange"><p>Le <b>récapitulatif</b> de l'enveloppe donne le nombre de <b>retraits tardifs</b> et d'<b>annulations</b>, avec leur valeur (page 9).</p></div>
+        </div>
+    </div>
+    <footer class="foot"><span>RBC Disonais · <b>Guide du comité — caisse du bar</b></span><span>8</span></footer>
+</section>
+
 <!-- ============================ 5. CONTRÔLER UNE ENVELOPPE ============================ -->
 <section class="page">
-    <header class="head"><div class="num">6</div><div><h1>Contrôler une enveloppe</h1><p>Le récapitulatif A4, glissé dans l'enveloppe à la clôture</p></div><img src="img/ecusson.png" alt=""></header>
+    <header class="head"><div class="num">7</div><div><h1>Contrôler une enveloppe</h1><p>Le récapitulatif A4, glissé dans l'enveloppe à la clôture</p></div><img src="img/ecusson.png" alt=""></header>
     <div class="body">
         <div class="col" style="flex:0 0 112mm"><img class="small-shot" src="img-pas/p23_recapitulatif.jpg" alt="" style="height:118mm;object-fit:cover;object-position:top"></div>
         <div class="col wide">
             <ul class="steps">
                 <li><b>Comptez</b> l'argent de l'enveloppe et comparez-le aux <b>espèces attendues</b> (cadre à droite du récapitulatif).</li>
-                <li>Vérifiez <b>Ouvert par</b>, <b>Clôturé par</b> (la personne à contacter en cas d'écart) et le <b>fond de caisse</b> compté à l'ouverture et à la clôture : affiché en orange s'il n'était pas de 200 €.</li>
+                <li>Vérifiez <b>Retraits tardifs</b> et <b>Annulations</b> (détail dans le journal, page 8), <b>Ouvert par</b>, <b>Clôturé par</b> (la personne à contacter en cas d'écart) et le <b>fond de caisse</b> compté à l'ouverture et à la clôture : affiché en orange s'il n'était pas de 200 €.</li>
                 <li>Notez le <b>montant trouvé</b>, l'<b>écart</b>, la date et votre signature dans le cadre « À remplir par le trésorier ».</li>
                 <li>Encodez l'enveloppe dans <b>Trésorerie › Enveloppes de caisse</b>, sous <b>le même nom</b> (E20-10-01) :
                     <ul class="dots" style="margin-top:1.5mm">
@@ -174,12 +193,12 @@
             <div class="note"><p><b>Un écart ?</b> La liste des tickets du récapitulatif donne chaque ticket, son heure, son client et son mode de paiement ; les tickets annulés y sont barrés. Le détail des consommations est dans l'historique du service, à la caisse.</p></div>
         </div>
     </div>
-    <footer class="foot"><span>RBC Disonais · <b>Guide du comité — caisse du bar</b></span><span>8</span></footer>
+    <footer class="foot"><span>RBC Disonais · <b>Guide du comité — caisse du bar</b></span><span>9</span></footer>
 </section>
 
 <!-- ============================ 6. LA TABLETTE ============================ -->
 <section class="page">
-    <header class="head"><div class="num">7</div><div><h1>La tablette du bar</h1><p>À faire une fois, au club</p></div><img src="img/ecusson.png" alt=""></header>
+    <header class="head"><div class="num">8</div><div><h1>La tablette du bar</h1><p>À faire une fois, au club</p></div><img src="img/ecusson.png" alt=""></header>
     <div class="body">
         <div class="col wide"><img class="tablet" src="img/c01_ouverture.png" alt=""></div>
         <div class="col text">
@@ -198,7 +217,7 @@
             </ul>
         </div>
     </div>
-    <footer class="foot"><span>RBC Disonais · <b>Guide du comité — caisse du bar</b></span><span>9</span></footer>
+    <footer class="foot"><span>RBC Disonais · <b>Guide du comité — caisse du bar</b></span><span>10</span></footer>
 </section>
 
 </body>

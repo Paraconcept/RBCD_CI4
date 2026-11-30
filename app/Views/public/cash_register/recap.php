@@ -138,6 +138,10 @@ td, th { vertical-align: top; }
                 <tr><td>1<sup>er</sup> / dernier ticket</td><td class="r"><?= $fmt($s['first_at']) ?> / <?= $fmt($s['last_at']) ?></td></tr>
                 <tr><td>Tickets n°</td><td class="r"><?= $s['first_number'] ? BarTicketModel::formatNumber($s['first_number']) . ' à ' . BarTicketModel::formatNumber($s['last_number']) : '—' ?></td></tr>
                 <tr><td>Validés / annulés</td><td class="r b"><?= $s['paid'] ?> / <?= $s['cancelled'] ?></td></tr>
+                <?php // Journal de la caisse : produits retirés d'un ticket longtemps après leur ajout, tickets annulés avec leur valeur
+                foreach (['late' => 'Retraits tardifs', 'cancelled' => 'Annulations'] as $k => $label): $warn = $alerts[$k] > 0; ?>
+                <tr><td><?= $label ?></td><td class="r b"<?= $warn ? ' style="color:#b45309"' : '' ?>><?= $alerts[$k] ?><?= $warn ? ' (−' . $eur($alerts[$k . '_amount']) . ')' : '' ?></td></tr>
+                <?php endforeach; ?>
             </table>
         </td>
         <td style="width:38%">

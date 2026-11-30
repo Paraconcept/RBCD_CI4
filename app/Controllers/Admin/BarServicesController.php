@@ -7,6 +7,7 @@ use App\Libraries\BarRegister;
 use App\Libraries\BarRegisterException;
 use App\Models\BarServiceModel;
 use App\Models\BarTicketLineModel;
+use App\Models\BarTicketEventModel;
 use App\Models\BarTicketModel;
 use App\Models\BarTicketPaymentModel;
 
@@ -99,6 +100,35 @@ class BarServicesController extends BaseController
             'lines'       => (new BarTicketLineModel())->forTickets($ids),
             'payments'    => (new BarTicketPaymentModel())->forTickets($ids),
             'correctors'  => $correctors,
+            'alerts'      => (new BarTicketEventModel())->alerts($id),
+        ]);
+    }
+
+    /** Journal d'un service : chaque mouvement des tickets, retraits tardifs et annulations en évidence. */
+    public function journal(int $id): string
+    {
+        $service = (new BarServiceModel())->getWithNames($id);
+        if (!$service) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+        $ticketId   = (int) $this->request->getGet('ticket') ?: null;
+        $onlyAlerts = (bool) $this->request->getGet('alertes');
+        $events     = new BarTicketEventModel();
+        $ticket     = $ticketId ? (new BarTicketModel())->withClient($ticketId) : null;
+
+        return view('admin/bar_services/journal', [
+            'title'       => 'Caisse — Journal ' . $service->envelope_code,
+            'breadcrumbs' => [
+                ['title' => 'Caisse'],
+                ['title' => 'Services', 'url' => base_url('admin/caisse/services?year=' . substr($service->service_date, 0, 4))],
+                ['title' => $service->envelope_code, 'url' => base_url('admin/caisse/services/' . $id)],
+                ['title' => 'Journal'],
+            ],
+            'service'    => $service,
+            'events'     => $events->forService($id, $ticket && (int) $ticket->service_id === $id ? $ticketId : null, $onlyAlerts),
+            'alerts'     => $events->alerts($id),
+            'ticket'     => $ticket && (int) $ticket->service_id === $id ? $ticket : null,
+            'onlyAlerts' => $onlyAlerts,
         ]);
     }
 

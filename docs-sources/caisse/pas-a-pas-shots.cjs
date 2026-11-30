@@ -138,6 +138,10 @@ const W = 1194, H = 834;
     await sell('GILLES ROBERT', [['Coca Cola', 2], ['Gaufre', 1]], 'cash');
     await sell('LEMAIRE LUC', [['Jupiler', 2], ['Coca Cola', 1]]);
     await sell('LAMBERT SOPHIE', [['Vin blanc', 1], ['Eau plate', 1], ['Boulette', 1]]);
+    // Pour le journal (guide du comité) : un ticket annulé avec ses consommations, et une Jupiler retirée 12 minutes après l'ajout
+    await sell('PEETERS JOS', [['Duvel', 1], ['Chips', 1]], null, 'Client parti');
+    sql("update bar_ticket_events set created_at = created_at - interval 12 minute where client_name = 'LEMAIRE LUC' and event = 'line_added'");
+    await api(`tickets/${sql("select t.id from bar_tickets t join bar_clients c on c.id = t.client_id where c.name = 'LEMAIRE LUC' and t.status = 'open'")}/ligne`, { product_id: product('Jupiler'), delta: -1 });
     await p.goto(`${BASE}/caisse`, { waitUntil: 'networkidle0' });
     await tap('#unlock');
 
@@ -301,6 +305,19 @@ const W = 1194, H = 834;
       await p.screenshot({ path: file });
       require('child_process').execSync(`sips -c ${Math.round((820 - 57) * 1.5)} ${Math.round((1440 - 250) * 1.5)} --cropOffset ${Math.round(57 * 1.5)} ${Math.round(250 * 1.5)} "${file}" >/dev/null`);
       console.log('a04_corriger_paiement');
+
+      // Journal du service : retraits, annulations et corrections
+      await p.goto(`${BASE}/admin/caisse/services/${serviceId}/journal?alertes=1`, { waitUntil: 'networkidle0' });
+      await p.evaluate((pairs) => {
+        document.querySelectorAll('#debug-icon,#debug-bar').forEach(e => { e.style.display = 'none'; });
+        const w = document.createTreeWalker(document.querySelector('.content-wrapper'), NodeFilter.SHOW_TEXT);
+        while (w.nextNode()) w.currentNode.nodeValue = pairs.reduce((t, [real, f]) => t.split(real).join(f), w.currentNode.nodeValue).replace(/\b\d\d:(\d\d)\b/g, (m, mm) => '15:' + mm);
+        window.scrollTo(0, 0);
+      }, NAME_PAIRS);
+      const jfile = path.resolve(__dirname, 'img/a05_journal.png');
+      await p.screenshot({ path: jfile });
+      require('child_process').execSync(`sips -c ${Math.round((820 - 57) * 1.5)} ${Math.round((1440 - 250) * 1.5)} --cropOffset ${Math.round(57 * 1.5)} ${Math.round(250 * 1.5)} "${jfile}" >/dev/null`);
+      console.log('a05_journal');
     } finally {
       fs.unlinkSync(sessFile);
     }

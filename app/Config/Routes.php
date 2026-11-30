@@ -234,6 +234,7 @@ $routes->group('admin', static function ($routes) {
         $routes->post('caisse/services/(:num)/cloturer',           'Admin\BarServicesController::close/$1');
         $routes->post('caisse/services/(:num)/supprimer',          'Admin\BarServicesController::delete/$1');
         $routes->get ('caisse/services/(:num)',                    'Admin\BarServicesController::show/$1');
+        $routes->get ('caisse/services/(:num)/journal',            'Admin\BarServicesController::journal/$1');
         $routes->post('caisse/tickets/(:num)/paiement',            'Admin\BarServicesController::correctPayment/$1');
         $routes->get ('caisse/stocks',                             'Admin\BarStockController::index');
         $routes->get ('caisse/parametres',                         'Admin\BarSettingsController::index');

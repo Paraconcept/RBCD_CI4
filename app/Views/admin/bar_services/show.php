@@ -13,6 +13,7 @@ $s   = $summary;
   <div class="card-header d-flex align-items-center">
     <h3 class="card-title"><i class="fas fa-receipt mr-2"></i>Service <?= esc($service->envelope_code) ?> · <?= date('d/m/Y', strtotime($service->service_date)) ?> · <?= BarServiceModel::PERIODS[$service->period] ?></h3>
     <div class="ml-auto">
+      <a href="<?= base_url('admin/caisse/services/' . $service->id . '/journal') ?>" class="btn btn-sm btn-primary mr-2"><i class="fas fa-clipboard-list mr-1"></i>Journal<?= $alerts['late'] + $alerts['cancelled'] ? ' <span class="badge badge-warning ml-1">' . ($alerts['late'] + $alerts['cancelled']) . '</span>' : '' ?></a>
       <a href="<?= base_url('caisse/service/' . $service->id . '/recapitulatif') ?>" target="_blank" class="btn btn-sm btn-info mr-2"><i class="fas fa-print mr-1"></i>Récapitulatif</a>
       <a href="<?= base_url('admin/caisse/services?year=' . substr($service->service_date, 0, 4)) ?>" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i>Services</a>
     </div>
@@ -27,6 +28,14 @@ $s   = $summary;
         <div class="small text-muted">Barman : <?= esc(mb_strtoupper((string) $service->bartender_name, 'UTF-8')) ?></div>
       </div>
     </div>
+    <?php if ($alerts['removed'] || $alerts['cancelled']): ?>
+    <div class="alert alert-light border py-2 small">
+      <i class="fas fa-clipboard-list mr-1"></i>Journal :
+      <b><?= $alerts['late'] ?></b> retrait(s) tardif(s) (<?= $eur($alerts['late_amount']) ?>) sur <?= $alerts['removed'] ?> retrait(s) ·
+      <b><?= $alerts['cancelled'] ?></b> ticket(s) annulé(s) (<?= $eur($alerts['cancelled_amount']) ?>).
+      <a href="<?= base_url('admin/caisse/services/' . $service->id . '/journal?alertes=1') ?>">Voir le détail</a>
+    </div>
+    <?php endif; ?>
     <p class="text-muted small">
       Un paiement mal encodé (mauvais bouton, ticket d'équipe payé en partie en espèces et en partie par Bancontact, pourboire SumUp oublié) se corrige avec <i class="fas fa-edit"></i>.
       Le contenu du ticket ne change pas ; les totaux du service sont recalculés<?= $service->status === 'closed' ? ', y compris les espèces attendues de l\'enveloppe' : '' ?>. La correction reste notée sur le ticket.
@@ -42,7 +51,7 @@ $s   = $summary;
             $paid  = $t->status === 'paid';
         ?>
         <tr id="t<?= $t->id ?>" class="<?= $paid ? '' : 'text-muted' ?>">
-          <td><?= BarTicketModel::formatNumber((int) $t->number) ?></td>
+          <td><a href="<?= base_url('admin/caisse/services/' . $service->id . '/journal?ticket=' . $t->id) ?>" title="Historique du ticket"><?= BarTicketModel::formatNumber((int) $t->number) ?></a></td>
           <td><?= substr((string) ($t->paid_at ?? $t->cancelled_at ?? $t->opened_at), 11, 5) ?></td>
           <td><?= esc($t->client_name) ?></td>
           <td class="small"><?= esc($items) ?: '—' ?></td>

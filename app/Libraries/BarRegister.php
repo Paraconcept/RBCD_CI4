@@ -7,7 +7,9 @@ use App\Models\BarProductModel;
 use App\Models\BarServiceModel;
 use App\Models\BarTicketLineModel;
 use App\Models\BarTicketModel;
+use App\Models\BarTicketEventModel;
 use App\Models\BarTicketPaymentModel;
+use App\Filters\ScoreboardDeviceFilter;
 use CodeIgniter\Database\BaseConnection;
 
 /**
@@ -15,6 +17,7 @@ use CodeIgniter\Database\BaseConnection;
  * Les tickets ne sont jamais supprimés (annulés et tracés) et leurs numéros se suivent sans trou ;
  * seule exception : le dernier service, effacé en entier s'il n'était qu'un essai.
  * Chaque erreur prévue est une BarRegisterException au message prêt à afficher au barman.
+ * Chaque mouvement est inscrit au journal (bar_ticket_events), dans la même transaction que le mouvement lui-même.
  */
 class BarRegister
 {
@@ -31,6 +34,9 @@ class BarRegister
     private BarTicketPaymentModel $payments;
     private BarClientModel $clients;
     private BarProductModel $products;
+    private BarTicketEventModel $events;
+    /** Nom du barman de chaque service, pour le journal */
+    private array $bartenders = [];
 
     public function __construct()
     {
@@ -41,6 +47,7 @@ class BarRegister
         $this->payments = new BarTicketPaymentModel();
         $this->clients  = new BarClientModel();
         $this->products = new BarProductModel();
+        $this->events   = new BarTicketEventModel();
     }
 
     public static function now(): string
@@ -89,6 +96,7 @@ class BarRegister
             // Index unique « un seul service ouvert » : une autre tablette a ouvert un service au même instant
             throw new BarRegisterException('Un service vient d\'être ouvert sur un autre appareil. Rechargez la page.');
         }
+        $this->log((int) $id, 'service_opened', ['detail' => 'Fond de caisse : ' . self::eur($openingFloat)]);
 
         return $this->services->getWithNames((int) $id);
     }
@@ -202,6 +210,13 @@ class BarRegister
             'vat_g_total'         => $s['vat_g'],
             'vat_d_total'         => $s['vat_d'],
         ]);
+        $closer = $closerId ? $this->memberName($closerId) : null;
+        $this->log($serviceId, 'service_closed', [
+            'amount' => $s['total'],
+            'detail' => 'Espèces ' . self::eur($s['cash']) . ' · Bancontact ' . self::eur($s['bancontact'])
+                . ($closer ? ' · clôturé par ' . $closer : '')
+                . ($closingFloat !== null ? ' · fond de caisse compté : ' . self::eur($closingFloat) : ' · depuis l\'administration'),
+        ]);
         $this->db->transComplete();
 
         return $this->services->getWithNames($serviceId);
@@ -296,6 +311,7 @@ class BarRegister
             'updated_at' => $now,
         ]);
         $this->clients->update($client->id, ['last_visit_at' => $now]);
+        $this->log($serviceId, 'ticket_opened', ['ticket_id' => (int) $id, 'ticket_number' => $number, 'client_name' => $client->name, 'ticket_total' => 0]);
         $this->db->transComplete();
 
         if (!$this->db->transStatus()) {
@@ -312,7 +328,8 @@ class BarRegister
         $delta  = $delta >= 0 ? 1 : -1;
 
         $this->db->transStart();
-        $line = $this->lines->where('ticket_id', $ticketId)->where('product_id', $productId)->first();
+        $line    = $this->lines->where('ticket_id', $ticketId)->where('product_id', $productId)->first();
+        $changed = null;
         if ($line) {
             $qty = (int) $line->quantity + $delta;
             if ($qty <= 0) {
@@ -320,6 +337,7 @@ class BarRegister
             } else {
                 $this->lines->update($line->id, ['quantity' => $qty]);
             }
+            $changed = ['name' => $line->product_name, 'price' => (float) $line->unit_price];
         } elseif ($delta > 0) {
             $product = $this->products->find($productId);
             if (!$product || !$product->is_active) {
@@ -334,8 +352,12 @@ class BarRegister
                 'vat_group'    => $product->vat_group,
                 'quantity'     => 1,
             ]);
+            $changed = ['name' => $product->name, 'price' => (float) $product->price];
         }
         $this->refreshTotal($ticketId);
+        if ($changed) {
+            $this->logLine($ticket, $productId, $delta, $changed['name'], $changed['price']);
+        }
         $this->db->transComplete();
 
         return $this->tickets->withClient((int) $ticket->id);
@@ -364,6 +386,7 @@ class BarRegister
         }
         $this->tickets->update($ticketId, ['status' => 'paid', 'payment_method' => self::overallMethod($parts), 'paid_at' => self::now(), 'updated_at' => self::now()]);
         $this->savePayments($ticketId, $parts);
+        $this->logTicket($ticket, 'ticket_paid', ['amount' => (float) $ticket->total, 'ticket_total' => (float) $ticket->total, 'detail' => self::describeParts($parts, (float) $ticket->total)]);
         $this->db->transComplete();
 
         return $this->tickets->withClient($ticketId);
@@ -385,6 +408,7 @@ class BarRegister
         $parts = $this->checkParts($parts, (float) $ticket->total);
 
         $this->db->transStart();
+        $before = BarTicketPaymentModel::describe($this->payments->where('ticket_id', $ticketId)->orderBy('id')->findAll());
         $this->payments->where('ticket_id', $ticketId)->delete();
         $this->savePayments($ticketId, $parts);
         $this->tickets->update($ticketId, [
@@ -392,6 +416,12 @@ class BarRegister
             'payment_corrected_at'           => self::now(),
             'payment_corrected_by_member_id' => $memberId ?: null,
             'updated_at'                     => self::now(),
+        ]);
+        $by = $memberId ? $this->memberName($memberId) : null;
+        $this->logTicket($ticket, 'payment_corrected', [
+            'amount'       => (float) $ticket->total,
+            'ticket_total' => (float) $ticket->total,
+            'detail'       => 'Avant : ' . $before . ' → après : ' . self::describeParts($parts, (float) $ticket->total) . ($by ? ' · par ' . $by : ''),
         ]);
         $service = $this->services->find($ticket->service_id);
         if ($service->status === 'closed') {
@@ -474,6 +504,7 @@ class BarRegister
         $service = $this->services->find($ticket->service_id);
         $reason  = trim((string) $reason);
 
+        $this->db->transStart();
         $this->tickets->update($ticketId, [
             'status'                 => 'cancelled',
             'cancelled_at'           => self::now(),
@@ -481,8 +512,84 @@ class BarRegister
             'cancel_reason'          => $reason !== '' ? mb_substr($reason, 0, 255) : null,
             'updated_at'             => self::now(),
         ]);
+        // La valeur du ticket au moment de l'annulation, et son contenu : ce qui n'a pas été payé
+        $items = implode(', ', array_map(static fn ($l) => (int) $l->quantity . ' × ' . $l->product_name,
+            $this->lines->where('ticket_id', $ticketId)->orderBy('id')->findAll()));
+        $this->logTicket($ticket, 'ticket_cancelled', [
+            'amount'       => -(float) $ticket->total,
+            'ticket_total' => (float) $ticket->total,
+            'detail'       => mb_substr(($reason !== '' ? '« ' . $reason . ' »' : 'Sans raison') . ($items ? ' · ' . $items : ' · ticket vide'), 0, 255),
+        ]);
+        $this->db->transComplete();
 
         return $this->tickets->withClient($ticketId);
+    }
+
+    // ------------------------------------------------------------------ journal
+
+    private function log(int $serviceId, string $event, array $data = []): void
+    {
+        if (!array_key_exists($serviceId, $this->bartenders)) {
+            $service = $this->services->getWithNames($serviceId);
+            $this->bartenders[$serviceId] = $service && $service->bartender_name ? mb_strtoupper($service->bartender_name, 'UTF-8') : null;
+        }
+        $device = ScoreboardDeviceFilter::device();
+        $this->events->insert($data + [
+            'created_at'     => self::now(),
+            'service_id'     => $serviceId,
+            'event'          => $event,
+            'bartender_name' => $this->bartenders[$serviceId],
+            'device_name'    => $device ? $device->name : (ScoreboardDeviceFilter::isCommittee() ? 'Comité (connecté)' : null),
+        ]);
+    }
+
+    private function logTicket(object $ticket, string $event, array $data = []): void
+    {
+        $client = $ticket->client_name ?? $this->tickets->withClient((int) $ticket->id)->client_name;
+        $this->log((int) $ticket->service_id, $event, $data + [
+            'ticket_id'     => (int) $ticket->id,
+            'ticket_number' => (int) $ticket->number,
+            'client_name'   => $client,
+        ]);
+    }
+
+    private function logLine(object $ticket, int $productId, int $delta, string $name, float $price): void
+    {
+        $now   = self::now();
+        $total = (float) $this->tickets->find((int) $ticket->id)->total;
+        $data  = [
+            'product_id'   => $productId,
+            'product_name' => $name,
+            'unit_price'   => $price,
+            'quantity'     => $delta,
+            'amount'       => round($delta * $price, 2),
+            'ticket_total' => $total,
+            'created_at'   => $now,
+        ];
+        if ($delta < 0) {
+            $minutes = $this->events->minutesSinceAdded((int) $ticket->id, $productId, $now);
+            $data['minutes_since_added'] = $minutes;
+            $data['late'] = $minutes === null || $minutes >= BarTicketEventModel::LATE_AFTER_MINUTES ? 1 : 0;
+        }
+        $this->logTicket($ticket, $delta > 0 ? 'line_added' : 'line_removed', $data);
+    }
+
+    private function memberName(int $memberId): ?string
+    {
+        $m = $this->db->table('members')->select('first_name, last_name')->where('id', $memberId)->get()->getRowObject();
+        return $m ? mb_strtoupper($m->last_name . ' ' . $m->first_name, 'UTF-8') : null;
+    }
+
+    private static function describeParts(array $parts, float $total): string
+    {
+        $text = BarTicketPaymentModel::describe(array_map(static fn ($p) => (object) $p, $parts));
+        $over = array_sum(array_column($parts, 'amount')) - $total;
+        return $text . ($over > 0.004 ? ' · ' . self::eur($over) . ' d\'arrondi' : '');
+    }
+
+    private static function eur(float $n): string
+    {
+        return number_format($n, 2, ',', ' ') . ' €';
     }
 
     private function refreshTotal(int $ticketId): void

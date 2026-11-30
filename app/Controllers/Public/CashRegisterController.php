@@ -10,6 +10,7 @@ use App\Models\BarClientModel;
 use App\Models\BarProductModel;
 use App\Models\BarServiceModel;
 use App\Models\BarTicketLineModel;
+use App\Models\BarTicketEventModel;
 use App\Models\BarTicketModel;
 use App\Models\BarTicketPaymentModel;
 use App\Models\MemberKeyModel;
@@ -261,6 +262,7 @@ class CashRegisterController extends BaseController
             'service' => $service,
             'summary' => $this->register->summary($serviceId),
             'sales'   => $this->register->salesByProduct($serviceId),
+            'alerts'  => (new BarTicketEventModel())->alerts($serviceId),
             'tickets'  => $tickets,
             'payments' => (new BarTicketPaymentModel())->forTickets(array_map(static fn ($t) => (int) $t->id, $tickets)),
         ]);
