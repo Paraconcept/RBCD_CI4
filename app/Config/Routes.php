@@ -156,6 +156,7 @@ $routes->group('caisse', ['filter' => 'scoreboardDevice'], static function ($rou
     $routes->post('api/tickets/(:num)/valider',     'Public\CashRegisterController::pay/$1');
     $routes->post('api/tickets/(:num)/annuler',     'Public\CashRegisterController::cancel/$1');
     $routes->get ('service/(:num)/recapitulatif',   'Public\CashRegisterController::serviceRecap/$1');
+    $routes->get ('service/(:num)/ticket',          'Public\CashRegisterController::serviceRecapTicket/$1');
     $routes->get ('ticket/(:num)/imprimer',         'Public\CashRegisterController::ticketPrint/$1');
 });
 

@@ -1146,7 +1146,7 @@
     });
 
     $('btnRecap').addEventListener('click', () => {
-        if (S.closedService) window.location.href = C.print + 'service/' + S.closedService.id + '/recapitulatif';
+        if (S.closedService) window.location.href = C.print + 'service/' + S.closedService.id + '/ticket';
     });
 
     $('btnCloseBack').addEventListener('click', () => {

@@ -248,8 +248,19 @@ class CashRegisterController extends BaseController
 
     // ------------------------------------------------------------------ impressions
 
-    /** Récapitulatif A4 à glisser dans l'enveloppe (imprimante Wi-Fi du club). */
+    /** Récapitulatif A4 (imprimante Wi-Fi du club), réimprimable depuis l'administration. */
     public function serviceRecap(int $serviceId): string
+    {
+        return view('public/cash_register/recap', $this->recapData($serviceId));
+    }
+
+    /** Récapitulatif imprimé à la clôture sur l'imprimante thermique du bar (80 mm), glissé dans l'enveloppe. */
+    public function serviceRecapTicket(int $serviceId): string
+    {
+        return view('public/cash_register/recap_ticket', $this->recapData($serviceId) + ['noAutoPrint' => (bool) $this->request->getGet('apercu')]);
+    }
+
+    private function recapData(int $serviceId): array
     {
         $service = $this->services->getWithNames($serviceId);
         if (!$service) {
@@ -258,14 +269,14 @@ class CashRegisterController extends BaseController
 
         $tickets = $this->tickets->forService($serviceId);
 
-        return view('public/cash_register/recap', [
+        return [
             'service' => $service,
             'summary' => $this->register->summary($serviceId),
             'sales'   => $this->register->salesByProduct($serviceId),
             'alerts'  => (new BarTicketEventModel())->alerts($serviceId),
             'tickets'  => $tickets,
             'payments' => (new BarTicketPaymentModel())->forTickets(array_map(static fn ($t) => (int) $t->id, $tickets)),
-        ]);
+        ];
     }
 
     /** Ticket client, imprimé seulement à la demande. */
