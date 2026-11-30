@@ -90,7 +90,7 @@ td { padding: .6mm 0; vertical-align: top; }
         <tr><td>Enveloppe <?= esc($service->envelope_code) ?></td><td class="r"><?= $service->bartender_name ? 'Barman : ' . esc(mb_strtoupper($service->bartender_name, 'UTF-8')) : '' ?></td></tr>
     </table>
     <div class="rule"></div>
-    <div class="c small">Merci et bonne partie !<br>Justificatif interne du club, ne tient pas lieu de facture.</div>
+    <div class="c small">Merci de votre visite !<br>Justificatif interne du club, ne tient pas lieu de facture.</div>
 </div>
 <script>
 // Rouleau 80 mm : une seule page, à la hauteur exacte du ticket
