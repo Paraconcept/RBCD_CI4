@@ -370,15 +370,19 @@
     const amount = s => (/^\d+(,\d{1,2})?$/.test(s) ? parseFloat(s.replace(',', '.')) : null);
     const fundValue = () => amount(S.fund);
 
+    // À la clôture, on attend le fond fixé à l'ouverture du service (le réglage a pu changer entre-temps)
+    const expectedFloat = () => (S.mode === 'closer' && S.service && S.service.expectedFloat != null ? S.service.expectedFloat : C.openingFloat);
+
     function renderFundBox(text, active, label, box, found, labelText) {
         const v = amount(text);
-        label.textContent = labelText + ' · attendu ' + eur(C.openingFloat).replace(',00', '');
+        const expected = expectedFloat();
+        label.textContent = labelText + ' · attendu ' + eur(expected).replace(',00', '');
         box.innerHTML = (text ? esc(text) + ' €' : '<span class="ph">Touche ici, compte la caisse et encode le montant…</span>') + (active ? '<i class="caret"></i>' : '');
         box.classList.toggle('idle', !active);
-        const ok = v !== null && Math.abs(v - C.openingFloat) < 0.005;
+        const ok = v !== null && Math.abs(v - expected) < 0.005;
         found.className = 'found' + (v === null ? '' : ok ? ' good' : ' warn');
         found.textContent = v === null ? '' : ok ? 'Fond de caisse complet.'
-            : 'Différent de ' + eur(C.openingFloat) + ' : recompte, et si c’est bien ce montant, préviens le trésorier.';
+            : 'Différent de ' + eur(expected) + ' : recompte, et si c’est bien ce montant, préviens le trésorier.';
         return v;
     }
 
@@ -1067,7 +1071,7 @@
         $('btnCloseBack').textContent = 'Retour aux tickets en cours';
         $('cWarn').textContent = 'Après la clôture, plus aucun ticket ne peut être ajouté, modifié ou supprimé pour ce service.';
         $('cHint').hidden = false;
-        $('cHint').textContent = 'Compte la caisse : le fond de caisse de ' + eur(C.openingFloat) + ' y reste. Glisse les espèces attendues et le récapitulatif dans l’enveloppe, puis note son numéro dessus.';
+        $('cHint').textContent = 'Compte la caisse : le fond de caisse de ' + eur(S.service && S.service.expectedFloat != null ? S.service.expectedFloat : C.openingFloat) + ' y reste. Glisse les espèces attendues et le récapitulatif dans l’enveloppe, puis note son numéro dessus.';
         try {
             const d = await api('service/resume');
             const s = fillClose(d.service, d.summary);

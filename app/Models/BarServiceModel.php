@@ -14,18 +14,31 @@ class BarServiceModel extends Model
     // Le formulaire Trésorerie › Enveloppes accepte les numéros 01 à 05
     public const MAX_PER_DAY = 5;
 
-    // Fond de caisse qui reste dans la caisse d'un service à l'autre, compté à chaque ouverture
-    public const OPENING_FLOAT = 200.00;
+    // Fond de caisse qui reste dans la caisse d'un service à l'autre, compté à chaque ouverture (réglable dans Caisse › Paramètres)
+    public const FLOAT_SETTING = 'bar_opening_float';
+    public const DEFAULT_FLOAT = 200.00;
+    public const MAX_FLOAT     = 1000.00;
 
     protected $table         = 'bar_services';
     protected $primaryKey    = 'id';
     protected $returnType    = 'object';
     protected $useTimestamps = true;
     protected $allowedFields = [
-        'service_date', 'period', 'number', 'envelope_code', 'status', 'bartender_member_id', 'opening_float',
+        'service_date', 'period', 'number', 'envelope_code', 'status', 'bartender_member_id', 'opening_float', 'expected_float',
         'opened_at', 'closed_at', 'closed_by_member_id', 'closing_float', 'paid_count', 'cancelled_count',
         'cash_total', 'bancontact_total', 'vat_b_total', 'vat_g_total', 'vat_d_total',
     ];
+
+    public static function openingFloat(): float
+    {
+        return round((float) (new SiteSettingModel())->getSetting(self::FLOAT_SETTING, self::DEFAULT_FLOAT), 2);
+    }
+
+    /** Fond attendu pour ce service : celui du réglage au moment de son ouverture. */
+    public static function expectedFloat(object $service): float
+    {
+        return $service->expected_float !== null ? (float) $service->expected_float : self::openingFloat();
+    }
 
     /** Même nomenclature que Trésorerie › Enveloppes : E + JJ-MM- + numéro du service dans la journée (ex. E20-10-01). */
     public static function envelopeCode(string $date, int $number): string

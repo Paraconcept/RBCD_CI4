@@ -65,7 +65,7 @@ class CashRegisterController extends BaseController
                 'maxTip'      => BarRegister::MAX_TIP,
                 'ticketPrinter' => self::TICKET_PRINTER,
                 'eveningFrom' => BarServiceModel::EVENING_FROM,
-                'openingFloat' => BarServiceModel::OPENING_FLOAT,
+                'openingFloat' => BarServiceModel::openingFloat(),
                 'api'         => base_url('caisse/api/'),
                 'print'       => base_url('caisse/'),
                 'bar'         => [
@@ -334,6 +334,7 @@ class CashRegisterController extends BaseController
             'period'    => $s->period,
             'label'     => BarServiceModel::periodLabel($s->period),
             'envelope'  => $s->envelope_code,
+            'expectedFloat' => BarServiceModel::expectedFloat($s),
             'status'    => $s->status,
             'bartender' => $s->bartender_name ? mb_strtoupper($s->bartender_name, 'UTF-8') : null,
             'bartenderId' => $s->bartender_member_id ? (int) $s->bartender_member_id : null,

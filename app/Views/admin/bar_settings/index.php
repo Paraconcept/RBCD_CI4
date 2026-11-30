@@ -1,6 +1,7 @@
 <?= $this->extend('admin/layouts/main') ?>
 <?= $this->section('content') ?>
-<?php use App\Models\BarTicketModel; ?>
+<?php use App\Models\BarServiceModel;
+use App\Models\BarTicketModel; ?>
 
 <?php if (session()->getFlashdata('warning')): ?>
 <div class="alert alert-warning" style="max-width:760px"><i class="icon fas fa-exclamation-triangle"></i> <?= esc(session()->getFlashdata('warning')) ?></div>
@@ -33,6 +34,32 @@
       <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i>Enregistrer</button>
     </form>
     <small class="text-muted d-block mt-2">Le changement vaut pour le prochain ticket créé à la caisse, même pendant un service en cours.</small>
+  </div>
+</div>
+
+<div class="card card-outline card-primary" style="max-width:760px">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fas fa-coins mr-2"></i>Fond de caisse</h3>
+  </div>
+  <div class="card-body">
+    <p class="text-muted">
+      Montant qui reste dans la caisse d'un service à l'autre. Le barman le compte à l'ouverture et à la clôture ;
+      la caisse, le récapitulatif et la liste des services signalent en orange tout montant différent.
+    </p>
+    <form method="post" action="<?= base_url('admin/caisse/parametres/fond') ?>" class="form-inline">
+      <?= csrf_field() ?>
+      <label for="opening_float" class="mr-2 font-weight-bold">Fond de caisse attendu</label>
+      <div class="input-group mr-2" style="width:170px">
+        <input type="number" min="0" max="<?= (int) BarServiceModel::MAX_FLOAT ?>" step="0.01" name="opening_float" id="opening_float" class="form-control text-right"
+               value="<?= esc(old('opening_float', number_format($float, 2, '.', ''))) ?>" required>
+        <div class="input-group-append"><span class="input-group-text">€</span></div>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i>Enregistrer</button>
+    </form>
+    <small class="text-muted d-block mt-2">
+      Le nouveau montant vaut à partir du prochain service ouvert<?= $openService ? ' : le service en cours (' . esc($openService->envelope_code) . ') garde ' . number_format(BarServiceModel::expectedFloat($openService), 2, ',', ' ') . ' €' : '' ?>.
+      Pensez à ajuster le contenu réel de la caisse en même temps. La tablette tient compte du changement au prochain rechargement de la caisse.
+    </small>
   </div>
 </div>
 

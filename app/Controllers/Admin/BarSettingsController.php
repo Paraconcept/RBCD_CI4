@@ -4,12 +4,13 @@ namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
 use App\Models\BarProductModel;
+use App\Models\BarServiceModel;
 use App\Models\BarTicketModel;
 use App\Models\SiteSettingModel;
 
 /**
  * Réglages de la caisse du bar : numéro du premier ticket, pour continuer la numérotation des tickets papier,
- * et photos des produits sur les touches.
+ * fond de caisse et photos des produits sur les touches.
  */
 class BarSettingsController extends BaseController
 {
@@ -26,6 +27,8 @@ class BarSettingsController extends BaseController
             'last'        => $tickets->lastNumber(),
             'next'        => $tickets->nextNumber(false),
             'showImages'  => BarProductModel::showImages(),
+            'float'       => BarServiceModel::openingFloat(),
+            'openService' => (new BarServiceModel())->getOpen(),
         ]);
     }
 
@@ -48,6 +51,20 @@ class BarSettingsController extends BaseController
         }
 
         return redirect()->to(base_url('admin/caisse/parametres'))->with('success', 'Enregistré : le prochain ticket sera le n° ' . $next . '.');
+    }
+
+    public function saveFloat()
+    {
+        $raw = str_replace([' ', ','], ['', '.'], trim((string) $this->request->getPost('opening_float')));
+        if (!is_numeric($raw) || (float) $raw < 0 || (float) $raw > BarServiceModel::MAX_FLOAT || round((float) $raw, 2) != (float) $raw) {
+            return redirect()->back()->withInput()->with('error', 'Le fond de caisse doit être un montant entre 0 et ' . number_format(BarServiceModel::MAX_FLOAT, 0, ',', '.') . ' €, au centime près.');
+        }
+
+        $float = round((float) $raw, 2);
+        (new SiteSettingModel())->setSetting(BarServiceModel::FLOAT_SETTING, number_format($float, 2, '.', ''));
+
+        return redirect()->to(base_url('admin/caisse/parametres'))->with('success',
+            'Enregistré : le fond de caisse attendu est de ' . number_format($float, 2, ',', ' ') . ' € à partir du prochain service.');
     }
 
     public function saveImages()

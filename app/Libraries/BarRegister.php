@@ -90,6 +90,7 @@ class BarRegister
                 'status'              => 'open',
                 'bartender_member_id' => $bartenderId,
                 'opening_float'       => round($openingFloat, 2),
+                'expected_float'      => BarServiceModel::openingFloat(),
                 'opened_at'           => self::now(),
             ]);
         } catch (\Throwable $e) {

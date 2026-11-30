@@ -121,7 +121,7 @@ td { padding: .7mm 0; vertical-align: top; }
         $floats = [];
         foreach (['opening_float', 'closing_float'] as $col) {
             if ($service->$col !== null) {
-                $ok = abs((float) $service->$col - BarServiceModel::OPENING_FLOAT) < 0.005;
+                $ok = abs((float) $service->$col - BarServiceModel::expectedFloat($service)) < 0.005;
                 $floats[] = $eur((float) $service->$col) . ($ok ? '' : ' (≠)');
             }
         }

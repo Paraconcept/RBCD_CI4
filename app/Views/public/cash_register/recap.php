@@ -132,8 +132,8 @@ td, th { vertical-align: top; }
                 <tr><td>Clôturé par</td><td class="r"><b><?= esc(mb_strtoupper((string) ($service->closer_name ?: '—'), 'UTF-8')) ?></b> · <?= $fmt($service->closed_at) ?></td></tr>
                 <?php foreach (['opening_float' => 'Fond de caisse ouverture', 'closing_float' => 'Fond de caisse clôture'] as $col => $label):
                     if ($service->$col === null) continue;
-                    $floatOk = abs((float) $service->$col - BarServiceModel::OPENING_FLOAT) < 0.005; ?>
-                <tr><td><?= $label ?></td><td class="r b"<?= $floatOk ? '' : ' style="color:#b45309"' ?>><?= $eur((float) $service->$col) ?><?= $floatOk ? '' : ' (≠ ' . $eur(BarServiceModel::OPENING_FLOAT) . ')' ?></td></tr>
+                    $floatOk = abs((float) $service->$col - BarServiceModel::expectedFloat($service)) < 0.005; ?>
+                <tr><td><?= $label ?></td><td class="r b"<?= $floatOk ? '' : ' style="color:#b45309"' ?>><?= $eur((float) $service->$col) ?><?= $floatOk ? '' : ' (≠ ' . $eur(BarServiceModel::expectedFloat($service)) . ')' ?></td></tr>
                 <?php endforeach; ?>
                 <tr><td>1<sup>er</sup> / dernier ticket</td><td class="r"><?= $fmt($s['first_at']) ?> / <?= $fmt($s['last_at']) ?></td></tr>
                 <tr><td>Tickets n°</td><td class="r"><?= $s['first_number'] ? BarTicketModel::formatNumber($s['first_number']) . ' à ' . BarTicketModel::formatNumber($s['last_number']) : '—' ?></td></tr>
