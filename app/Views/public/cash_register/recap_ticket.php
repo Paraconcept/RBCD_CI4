@@ -64,6 +64,8 @@ table { width: 100%; border-collapse: collapse; }
 td { padding: .7mm 0; vertical-align: top; }
 .r { text-align: right; white-space: nowrap; padding-left: 2mm; }
 .rw { text-align: right; padding-left: 2mm; }
+/* Libellé toujours sur une ligne ; une valeur trop longue (nom du barman, liste des tickets annulés) passe à la ligne */
+.kv td:first-child { white-space: nowrap; }
 .b { font-weight: bold; }
 .s { font-size: 7.8pt; }
 .h { font-size: 8pt; text-transform: uppercase; letter-spacing: .6pt; margin-bottom: 1mm; }
@@ -112,9 +114,9 @@ td { padding: .7mm 0; vertical-align: top; }
     <div class="when"><?= esc($date) ?> · <b><?= BarServiceModel::periodLabel($service->period) ?></b></div>
     <div class="rule"></div>
 
-    <table>
-        <tr><td style="white-space:nowrap">Ouvert par</td><td class="rw"><b><?= esc($upper($service->bartender_name)) ?></b> · <?= $fmt($service->opened_at) ?></td></tr>
-        <tr><td style="white-space:nowrap">Clôturé par</td><td class="rw"><b><?= esc($upper($service->closer_name)) ?></b> · <?= $fmt($service->closed_at) ?></td></tr>
+    <table class="kv">
+        <tr><td>Ouvert par</td><td class="rw"><b><?= esc($upper($service->bartender_name)) ?></b>&nbsp;·&nbsp;<?= $fmt($service->opened_at) ?></td></tr>
+        <tr><td>Clôturé par</td><td class="rw"><b><?= esc($upper($service->closer_name)) ?></b>&nbsp;·&nbsp;<?= $fmt($service->closed_at) ?></td></tr>
         <?php // Fond de caisse compté à l'ouverture → à la clôture ; un montant différent du fond habituel est signalé
         $floats = [];
         foreach (['opening_float', 'closing_float'] as $col) {
@@ -128,7 +130,7 @@ td { padding: .7mm 0; vertical-align: top; }
         <?php endif; ?>
         <tr><td>Tickets n°</td><td class="r"><?= $s['first_number'] ? BarTicketModel::formatNumber($s['first_number']) . ' à ' . BarTicketModel::formatNumber($s['last_number']) : '—' ?></td></tr>
         <tr><td>Tickets validés</td><td class="r b"><?= $s['paid'] ?></td></tr>
-        <tr><td>Tickets annulés</td><td class="r b"><?= $s['cancelled'] ?><?= $cancelled ? ' <span class="s">(' . implode(', ', array_map(static fn ($t) => BarTicketModel::formatNumber((int) $t->number), $cancelled)) . ')</span>' : '' ?></td></tr>
+        <tr><td>Tickets annulés</td><td class="rw b"><?= $s['cancelled'] ?><?= $cancelled ? ' <span class="s">(' . implode(', ', array_map(static fn ($t) => BarTicketModel::formatNumber((int) $t->number), $cancelled)) . ')</span>' : '' ?></td></tr>
         <?php // Journal de la caisse : produits retirés longtemps après leur ajout, annulations de tickets non vides ?>
         <tr><td>Retraits tardifs</td><td class="r b"><?= $alerts['late'] ?><?= $alerts['late'] ? ' (−' . $eur($alerts['late_amount']) . ')' : '' ?></td></tr>
         <tr><td>Annulations</td><td class="r b"><?= $alerts['cancelled'] ?><?= $alerts['cancelled'] ? ' (−' . $eur($alerts['cancelled_amount']) . ')' : '' ?></td></tr>
