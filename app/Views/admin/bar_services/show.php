@@ -52,9 +52,6 @@ $s   = $summary;
               <?php $over = array_sum(array_map(static fn ($p) => (float) $p->amount, $parts)) - (float) $t->total; if ($over > 0.004): ?>
               <span class="badge badge-warning">+<?= $eur($over) ?> d'arrondi</span>
               <?php endif; ?>
-              <?php $tip = BarTicketPaymentModel::tips($parts); if ($tip > 0): ?>
-              <span class="badge badge-success">+<?= $eur($tip) ?> de pourboire</span>
-              <?php endif; ?>
               <?php if ($t->payment_corrected_at): ?>
               <div class="small text-warning"><i class="fas fa-history mr-1"></i>Corrigé le <?= date('d/m/Y à H:i', strtotime($t->payment_corrected_at)) ?><?= isset($correctors[(int) $t->payment_corrected_by_member_id]) ? ' par ' . esc($correctors[(int) $t->payment_corrected_by_member_id]) : '' ?></div>
               <?php endif; ?>
@@ -173,8 +170,8 @@ $s   = $summary;
     document.getElementById('pfNumber').textContent = b.number;
     document.getElementById('pfClient').textContent = b.client;
     document.getElementById('pfTotal').textContent = fmt(total) + ' €';
-    const parts = JSON.parse(b.parts || '[]').map(p => ({ method: p.method, c: Math.round(p.amount * 100) }));
-    draw(parts.length ? parts : [{ method: 'cash', c: total }]);
+    const parts = JSON.parse(b.parts || '[]').map(p => ({ method: p.method, c: Math.round(p.amount * 100), tip: Math.round((p.tip || 0) * 100) }));
+    draw(parts.length ? parts : [{ method: 'cash', c: total, tip: 0 }]);
   });
   document.getElementById('pfN').addEventListener('change', function () { draw(equal(+this.value, current().map(p => p.method))); });
   document.getElementById('pfEqual').addEventListener('click', () => draw(equal(current().length, current().map(p => p.method))));

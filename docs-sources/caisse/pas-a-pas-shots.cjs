@@ -186,6 +186,21 @@ const W = 1194, H = 834;
     await tap('#mYes');
     await wait(800);
 
+    // Bancontact avec pourboire SumUp (2,50 € tapés au pavé)
+    const tipId = await sell('DUBOIS MARC', [['Duvel', 2], ['Chimay Bleue', 1], ['Chips', 2]]);
+    await p.goto(`${BASE}/caisse?ticket=${tipId}`, { waitUntil: 'networkidle0' });
+    await tap('#unlock');
+    await wait(500);
+    await tap('#btnValidate');
+    await shot('p14d_pourboire_bouton', ['#payModal [data-m="tip"]']);
+    await tap('#payModal [data-m="tip"]');
+    for (const k of ['2', ',', '5']) await tap(`#tPad [data-k="${k}"]`);
+    await shot('p14e_pourboire_montant', ['#tPad', '#tSum', '#tYes']);
+    await tap('#tYes');
+    await wait(400);
+    await tap('#mYes');
+    await wait(800);
+
     // Ticket d'équipe payé en 3 parts (2 en espèces, 1 par Bancontact)
     const team = (await api('tickets', { name: 'EQUIPE DISON A' })).ticket;
     for (const [name, q] of [['Jupiler', 10], ['Carlsberg', 6], ['Eau plate', 5]]) for (let i = 0; i < q; i++) await api(`tickets/${team.id}/ligne`, { product_id: product(name), delta: 1 });
@@ -202,6 +217,10 @@ const W = 1194, H = 834;
     await tap('#sRows [data-i="1"][data-m="cash"]');
     await tap('#sRows [data-i="2"][data-m="bancontact"]');
     await shot('p14c_modes', ['#sRows', '#sYes']);
+    // Le joueur qui paie par Bancontact ajoute 1,50 € de pourboire sur SumUp
+    await tap('#sRows [data-t="2"]');
+    for (const k of ['1', ',', '5']) await tap(`#sPad [data-k="${k}"]`);
+    await shot('p14f_part_pourboire', ['#sRows [data-t="2"]', '#sPad', '#sYes']);
     await tap('#sYes');
     await wait(400);
     await tap('#mYes');
