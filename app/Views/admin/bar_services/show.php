@@ -20,15 +20,15 @@ $s   = $summary;
   <div class="card-body">
     <div class="row mb-3">
       <div class="col-md-3"><div class="small text-muted">Espèces attendues</div><div class="h4 mb-0 font-weight-bold"><?= $eur($s['cash']) ?></div><div class="small text-muted"><?= $s['cash_count'] ?> paiement(s)</div></div>
-      <div class="col-md-3"><div class="small text-muted">Bancontact SumUp</div><div class="h4 mb-0"><?= $eur($s['bancontact']) ?></div><div class="small text-muted"><?= $s['bancontact_count'] ?> paiement(s)</div></div>
-      <div class="col-md-3"><div class="small text-muted">Total encaissé</div><div class="h4 mb-0"><?= $eur($s['total']) ?></div><?= $s['surplus'] > 0 ? '<div class="small text-warning">dont ' . $eur($s['surplus']) . ' d\'arrondis / pourboires</div>' : '' ?><div class="small text-muted"><?= $s['paid'] ?> ticket(s) payé(s)<?= $s['split'] ? ', dont ' . $s['split'] . ' partagé(s)' : '' ?></div></div>
+      <div class="col-md-3"><div class="small text-muted">Bancontact SumUp</div><div class="h4 mb-0"><?= $eur($s['bancontact']) ?></div><div class="small text-muted"><?= $s['bancontact_count'] ?> paiement(s)<?= $s['tips'] > 0 ? ', dont ' . $eur($s['tips']) . ' de pourboires' : '' ?></div></div>
+      <div class="col-md-3"><div class="small text-muted">Total encaissé</div><div class="h4 mb-0"><?= $eur($s['total']) ?></div><?= $s['surplus'] > 0 ? '<div class="small text-warning">dont ' . $eur($s['surplus']) . ' d\'arrondis</div>' : '' ?><?= $s['tips'] > 0 ? '<div class="small text-warning">dont ' . $eur($s['tips']) . ' de pourboires SumUp</div>' : '' ?><div class="small text-muted"><?= $s['paid'] ?> ticket(s) payé(s)<?= $s['split'] ? ', dont ' . $s['split'] . ' partagé(s)' : '' ?></div></div>
       <div class="col-md-3"><div class="small text-muted">État</div>
         <?= $service->status === 'open' ? '<span class="badge badge-warning">Ouvert</span>' : '<span class="badge badge-success">Clôturé</span>' ?>
         <div class="small text-muted">Barman : <?= esc(mb_strtoupper((string) $service->bartender_name, 'UTF-8')) ?></div>
       </div>
     </div>
     <p class="text-muted small">
-      Un paiement mal encodé (mauvais bouton, ticket d'équipe payé en partie en espèces et en partie par Bancontact) se corrige avec <i class="fas fa-edit"></i>.
+      Un paiement mal encodé (mauvais bouton, ticket d'équipe payé en partie en espèces et en partie par Bancontact, pourboire SumUp oublié) se corrige avec <i class="fas fa-edit"></i>.
       Le contenu du ticket ne change pas ; les totaux du service sont recalculés<?= $service->status === 'closed' ? ', y compris les espèces attendues de l\'enveloppe' : '' ?>. La correction reste notée sur le ticket.
     </p>
     <table class="table table-sm table-bordered table-hover">
@@ -52,6 +52,9 @@ $s   = $summary;
               <?php $over = array_sum(array_map(static fn ($p) => (float) $p->amount, $parts)) - (float) $t->total; if ($over > 0.004): ?>
               <span class="badge badge-warning">+<?= $eur($over) ?> d'arrondi</span>
               <?php endif; ?>
+              <?php $tip = BarTicketPaymentModel::tips($parts); if ($tip > 0): ?>
+              <span class="badge badge-success">+<?= $eur($tip) ?> de pourboire</span>
+              <?php endif; ?>
               <?php if ($t->payment_corrected_at): ?>
               <div class="small text-warning"><i class="fas fa-history mr-1"></i>Corrigé le <?= date('d/m/Y à H:i', strtotime($t->payment_corrected_at)) ?><?= isset($correctors[(int) $t->payment_corrected_by_member_id]) ? ' par ' . esc($correctors[(int) $t->payment_corrected_by_member_id]) : '' ?></div>
               <?php endif; ?>
@@ -67,7 +70,7 @@ $s   = $summary;
             <button type="button" class="btn btn-xs btn-warning" title="Corriger le paiement" data-toggle="modal" data-target="#payFix"
                     data-id="<?= $t->id ?>" data-number="<?= BarTicketModel::formatNumber((int) $t->number) ?>" data-client="<?= esc($t->client_name) ?>"
                     data-total="<?= number_format((float) $t->total, 2, '.', '') ?>"
-                    data-parts="<?= esc(json_encode(array_map(static fn ($p) => ['method' => $p->method, 'amount' => (float) $p->amount], $parts))) ?>">
+                    data-parts="<?= esc(json_encode(array_map(static fn ($p) => ['method' => $p->method, 'amount' => (float) $p->amount, 'tip' => (float) $p->tip], $parts))) ?>">
               <i class="fas fa-edit"></i>
             </button>
             <?php endif; ?>
@@ -81,7 +84,7 @@ $s   = $summary;
 </div>
 
 <div class="modal fade" id="payFix" tabindex="-1">
-  <div class="modal-dialog">
+  <div class="modal-dialog modal-lg">
     <form method="post" class="modal-content" id="payFixForm">
       <?= csrf_field() ?>
       <div class="modal-header"><h5 class="modal-title">Corriger le paiement du ticket n° <span id="pfNumber"></span></h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
@@ -118,11 +121,18 @@ $s   = $summary;
       '<option value="cash"' + (p.method === 'cash' ? ' selected' : '') + '>Espèces</option>' +
       '<option value="bancontact"' + (p.method === 'bancontact' ? ' selected' : '') + '>Bancontact</option></select></td>' +
       '<td width="130"><div class="input-group input-group-sm"><input type="text" name="amount[]" class="form-control text-right" inputmode="decimal" value="' + fmt(p.c) + '" required>' +
+      '<div class="input-group-append"><span class="input-group-text">€</span></div></div></td>' +
+      '<td width="130"><div class="input-group input-group-sm"><div class="input-group-prepend"><span class="input-group-text" title="Pourboire SumUp">+</span></div>' +
+      '<input type="text" name="tip[]" class="form-control text-right" inputmode="decimal" placeholder="pourb." value="' + (p.tip ? fmt(p.tip) : '') + '"' + (p.method === 'bancontact' ? '' : ' disabled') + '>' +
       '<div class="input-group-append"><span class="input-group-text">€</span></div></div></td></tr>';
   }
 
   function current() {
-    return Array.from(document.querySelectorAll('#pfRows tr')).map(tr => ({ method: tr.querySelector('select').value, c: cents(tr.querySelector('input').value) }));
+    return Array.from(document.querySelectorAll('#pfRows tr')).map(tr => ({
+      method: tr.querySelector('select').value,
+      c: cents(tr.querySelector('[name="amount[]"]').value),
+      tip: tr.querySelector('select').value === 'bancontact' ? cents(tr.querySelector('[name="tip[]"]').value) : 0,
+    }));
   }
 
   function draw(parts) {
@@ -134,22 +144,25 @@ $s   = $summary;
   // Le centime qui ne se partage pas va aux premières parts, comme à la caisse
   function equal(n, methods) {
     const base = Math.floor(total / n), extra = total % n;
-    return Array.from({ length: n }, (_, i) => ({ method: methods[i] || 'cash', c: base + (i < extra ? 1 : 0) }));
+    return Array.from({ length: n }, (_, i) => ({ method: methods[i] || 'cash', c: base + (i < extra ? 1 : 0), tip: 0 }));
   }
 
   // Payé en plus du ticket (arrondi en faveur du club) : permis jusqu'à MAX, comme à la caisse
   const MAX = <?= \App\Libraries\BarRegister::MAX_SURPLUS * 100 ?>;
+  const MAX_TIP = <?= \App\Libraries\BarRegister::MAX_TIP * 100 ?>;
   function check() {
     const parts = current(), sum = parts.reduce((a, p) => a + p.c, 0), diff = sum - total;
+    const tips = parts.reduce((a, p) => a + p.tip, 0);
     const zero = parts.some(p => p.c <= 0);
-    const ok = !zero && diff >= 0 && diff <= MAX;
+    const ok = !zero && diff >= 0 && diff <= MAX && tips >= 0 && tips <= MAX_TIP;
     const msg = document.getElementById('pfMsg');
     msg.className = 'small font-weight-bold ' + (!ok ? 'text-danger' : diff ? 'text-warning' : 'text-success');
     msg.textContent = zero ? 'Chaque part doit avoir un montant.'
       : diff < 0 ? 'Il manque ' + fmt(-diff) + ' € : les parts font ' + fmt(sum) + ' € pour un ticket de ' + fmt(total) + ' €.'
       : diff > MAX ? 'Plus de ' + fmt(MAX) + ' € de trop : vérifiez les montants.'
-      : diff ? fmt(diff) + ' € de plus que le ticket : arrondi en faveur du club.'
-      : 'Les parts font bien le total du ticket.';
+      : tips > MAX_TIP ? 'Plus de ' + fmt(MAX_TIP) + ' € de pourboire : vérifiez le montant.'
+      : (diff ? fmt(diff) + ' € de plus que le ticket : arrondi en faveur du club.' : 'Les parts font bien le total du ticket.')
+        + (tips ? ' Pourboire SumUp : ' + fmt(tips) + ' €.' : '');
     document.getElementById('pfSave').disabled = !ok;
   }
 
@@ -166,6 +179,14 @@ $s   = $summary;
   document.getElementById('pfN').addEventListener('change', function () { draw(equal(+this.value, current().map(p => p.method))); });
   document.getElementById('pfEqual').addEventListener('click', () => draw(equal(current().length, current().map(p => p.method))));
   document.getElementById('pfRows').addEventListener('input', check);
+  // Le pourboire SumUp n'existe que sur une part Bancontact
+  document.getElementById('pfRows').addEventListener('change', function (e) {
+    if (e.target.tagName !== 'SELECT') return;
+    const tip = e.target.closest('tr').querySelector('[name="tip[]"]');
+    tip.disabled = e.target.value !== 'bancontact';
+    if (tip.disabled) tip.value = '';
+    check();
+  });
 })();
 </script>
 <?= $this->endSection() ?>

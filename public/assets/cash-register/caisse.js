@@ -22,10 +22,14 @@
         return esc(name.slice(0, i)) + '<mark>' + esc(name.slice(i, i + q.length)) + '</mark>' + esc(name.slice(i + q.length));
     };
     const METHODS = { cash: 'espèces', bancontact: 'Bancontact' };
-    // Total par mode d'un ticket partagé : « 30,00 € en espèces + 15,00 € en Bancontact »
+    // Pourboire SumUp des parts Bancontact, en centimes
+    const tipCents = parts => Math.round((parts || []).reduce((a, p) => a + (p.tip || 0), 0) * 100);
+    // Encaissé par mode d'un ticket partagé, pourboire compris : « 30,00 € en espèces + 17,00 € en Bancontact (dont 2,00 € de pourboire) »
     const describeParts = parts => ['cash', 'bancontact']
-        .map(m => [m, parts.filter(p => p.method === m).reduce((a, p) => a + p.amount, 0)])
-        .filter(([, a]) => a > 0).map(([m, a]) => eur(a) + ' en ' + METHODS[m]).join(' + ');
+        .map(m => [m, parts.filter(p => p.method === m).reduce((a, p) => a + p.amount + (p.tip || 0), 0)])
+        .filter(([, a]) => a > 0).map(([m, a]) => eur(a) + ' en ' + METHODS[m]).join(' + ') +
+        (tipCents(parts) ? ' (dont ' + eur(tipCents(parts) / 100) + ' de pourboire)' : '');
+    const tipPlus = parts => tipCents(parts) ? ' + ' + eur(tipCents(parts) / 100) + ' de pourboire SumUp' : '';
     const isSplit = t => (t.payments || []).length > 1;
     // Parts payées au-delà du ticket (arrondi laissé au club)
     const surplusText = (parts, total) => {
@@ -564,7 +568,9 @@
     function splitBox(t) {
         const total = Math.round(t.total * 100);
         const max = (C.maxSurplus || 10) * 100;
-        let parts = [], edit = -1, typed = null;
+        const maxTip = (C.maxTip || 10) * 100;
+        // editTip : le pavé tape le pourboire SumUp de la part en cours, pas son montant
+        let parts = [], edit = -1, editTip = false, typed = null;
         const fmt = c => (c / 100).toFixed(2).replace('.', ',') + ' €';
         // Les parts tapées à la main ne bougent plus ; les autres se partagent ce qui reste (centime en trop sur les premières)
         const spread = () => {
@@ -580,7 +586,7 @@
 
             // Étape 1 : nombre de parts au pavé (2 à 8), une seule case montre ce que paie chacun
             function chooseN(preset) {
-                parts = []; edit = -1; typed = null;
+                parts = []; edit = -1; editTip = false; typed = null;
                 let n = preset || 0;
                 $('sTitle').textContent = 'Partager le ticket n° ' + t.number;
                 $('sText').textContent = t.client + ' · ' + eur(t.total) + '. En combien de parts ? Touche le nombre de personnes qui paient.';
@@ -605,8 +611,8 @@
             }
 
             function start(n) {
-                parts = Array.from({ length: n }, () => ({ c: 0, method: null, fixed: false }));
-                edit = -1; typed = null;
+                parts = Array.from({ length: n }, () => ({ c: 0, tip: 0, method: null, fixed: false }));
+                edit = -1; editTip = false; typed = null;
                 spread();
                 $('sN').hidden = true;
                 $('sBody').hidden = false;
@@ -614,34 +620,43 @@
                 $('sNo').textContent = 'Changer le nombre de parts';
                 $('sNo').onclick = () => chooseN(n);
                 $('sYes').textContent = 'Valider le paiement';
-                $('sYes').onclick = () => done(parts.map(p => ({ method: p.method, amount: p.c / 100 })));
+                $('sYes').onclick = () => done(asPayments());
                 $('sRows').classList.toggle('many', n > 5);
                 $('sPad').innerHTML = ['7', '8', '9', '4', '5', '6', '1', '2', '3', ',', '0', '⌫'].map(k =>
                     `<button class="key${k === '⌫' ? ' fn' : ''}" type="button" data-k="${k}">${k}</button>`).join('') +
-                    '<div class="hint">Pour changer un montant, touche-le puis tape le nouveau montant. Les autres parts se partagent le reste.</div>' +
+                    '<div class="hint">Pour changer un montant, touche-le puis tape le nouveau montant. Les autres parts se partagent le reste. ' +
+                    'Pourboire ajouté sur SumUp&nbsp;? Touche «&nbsp;+ pourb.&nbsp;» de la part Bancontact.</div>' +
                     '<button class="btn equal" type="button" id="sEqual">Parts égales</button>';
-                $('sEqual').onclick = () => { parts.forEach(p => { p.fixed = false; }); edit = -1; typed = null; spread(); render(); };
+                $('sEqual').onclick = () => { parts.forEach(p => { p.fixed = false; }); edit = -1; editTip = false; typed = null; spread(); render(); };
                 render();
             }
 
+            const asPayments = () => parts.map(p => ({ method: p.method, amount: p.c / 100, tip: p.method === 'bancontact' ? p.tip / 100 : 0 }));
+
             function render() {
                 $('sRows').innerHTML = parts.map((p, i) => {
-                    const cls = (i === edit ? ' edit' : '') + (p.fixed ? ' fixed' : '') + (p.c <= 0 ? ' bad' : '');
-                    const shown = i === edit && typed !== null ? (typed || '0') + ' €' : fmt(p.c);
+                    const cls = (i === edit && !editTip ? ' edit' : '') + (p.fixed ? ' fixed' : '') + (p.c <= 0 ? ' bad' : '');
+                    const shown = i === edit && !editTip && typed !== null ? (typed || '0') + ' €' : fmt(p.c);
+                    const tipOn = i === edit && editTip;
+                    const tip = p.method !== 'bancontact' ? '<span></span>'
+                        : `<button class="btn tip${tipOn ? ' edit' : ''}${p.tip ? ' set' : ''}" type="button" data-t="${i}">` +
+                          (tipOn && typed !== null ? '+ ' + (typed || '0') + ' €' : p.tip ? '+ ' + fmt(p.tip) : '+ pourb.') + '</button>';
                     return `<div class="split-row"><div class="sl">Part ${i + 1}${p.fixed ? '<small>modifiée</small>' : ''}</div>` +
                         `<button class="btn amt${cls}" type="button" data-e="${i}">${shown}</button>` +
                         `<button class="btn m" type="button" data-i="${i}" data-m="cash" aria-pressed="${p.method === 'cash'}">Espèces</button>` +
-                        `<button class="btn m" type="button" data-i="${i}" data-m="bancontact" aria-pressed="${p.method === 'bancontact'}">Bancontact</button></div>`;
+                        `<button class="btn m" type="button" data-i="${i}" data-m="bancontact" aria-pressed="${p.method === 'bancontact'}">Bancontact</button>${tip}</div>`;
                 }).join('');
                 const sum = parts.reduce((a, p) => a + p.c, 0), diff = sum - total;
+                const tips = parts.reduce((a, p) => a + (p.method === 'bancontact' ? p.tip : 0), 0);
                 const missing = parts.filter(p => !p.method).length;
                 const bad = parts.some(p => p.c <= 0) ? 'Une part est à 0 € : corrige les montants.'
                     : diff < 0 ? 'Il manque ' + fmt(-diff) + ' : les parts font ' + fmt(sum) + ' pour un ticket de ' + fmt(total) + '.'
-                    : diff > max ? 'Plus de ' + fmt(max) + ' de trop : vérifie les montants.' : '';
+                    : diff > max ? 'Plus de ' + fmt(max) + ' de trop : vérifie les montants.'
+                    : tips > maxTip ? 'Plus de ' + fmt(maxTip) + ' de pourboire : vérifie le montant.' : '';
                 const msg = $('sMsg');
                 msg.className = 'split-msg' + (bad ? ' bad' : missing ? '' : diff ? ' warn' : ' ok');
                 msg.textContent = bad || (missing ? missing + ' part' + (missing > 1 ? 's' : '') + ' sans mode de paiement.'
-                    : describeParts(parts.map(p => ({ method: p.method, amount: p.c / 100 })))) +
+                    : describeParts(asPayments())) +
                     (!bad && diff > 0 ? ' · ' + fmt(diff) + ' de plus que le ticket : arrondi en faveur du club.' : '');
                 $('sYes').disabled = !!bad || missing > 0;
                 $('sPad').querySelectorAll('.key').forEach(k => { k.disabled = edit < 0; });
@@ -657,7 +672,9 @@
                     if (dec < 2 && v.replace(',', '').length < 6) v = (v === '0' ? '' : v) + k;
                 }
                 typed = v;
-                parts[edit].c = Math.round(parseFloat(v.replace(',', '.') || '0') * 100);
+                const c = Math.round(parseFloat(v.replace(',', '.') || '0') * 100);
+                if (editTip) { parts[edit].tip = c; render(); return; }
+                parts[edit].c = c;
                 parts[edit].fixed = true;
                 spread();
                 render();
@@ -665,13 +682,72 @@
 
             $('sRows').onclick = e => {
                 const m = e.target.closest('[data-m]');
-                if (m) { parts[+m.dataset.i].method = m.dataset.m; render(); return; }
+                if (m) {
+                    const i = +m.dataset.i;
+                    parts[i].method = m.dataset.m;
+                    if (m.dataset.m !== 'bancontact') { parts[i].tip = 0; if (edit === i && editTip) { edit = -1; editTip = false; } }
+                    render();
+                    return;
+                }
+                const tb = e.target.closest('[data-t]');
+                if (tb) { const i = +tb.dataset.t; const same = i === edit && editTip; edit = same ? -1 : i; editTip = !same; typed = null; render(); return; }
                 const a = e.target.closest('[data-e]');
-                if (a) { edit = +a.dataset.e === edit ? -1 : +a.dataset.e; typed = null; render(); }
+                if (a) { const i = +a.dataset.e; edit = i === edit && !editTip ? -1 : i; editTip = false; typed = null; render(); }
             };
             $('sPad').onclick = e => { const k = e.target.closest('[data-k]'); if (k) typeKey(k.dataset.k); };
             chooseN();
             $('splitModal').hidden = false;
+        });
+    }
+
+    // Paiement unique par Bancontact avec pourboire : le client l'a ajouté sur le terminal SumUp,
+    // il est encodé ici pour que le total Bancontact de la caisse soit celui de SumUp. Rend le pourboire en centimes.
+    function tipBox(t) {
+        const total = Math.round(t.total * 100);
+        const max = (C.maxTip || 10) * 100;
+        const fmt = c => (c / 100).toFixed(2).replace('.', ',') + ' €';
+        let typed = '', tip = 0;
+
+        return new Promise(resolve => {
+            const done = v => { $('tipModal').hidden = true; resolve(v); };
+            $('tTitle').textContent = 'Pourboire SumUp — ticket n° ' + t.number;
+            $('tText').textContent = t.client + ' · ' + eur(t.total) + '. Tape le pourboire que le client a ajouté sur le terminal.';
+            $('tQuick').innerHTML = [50, 100, 200, 500].map(c => `<button class="btn" type="button" data-q="${c}">${fmt(c)}</button>`).join('');
+            $('tPad').innerHTML = ['7', '8', '9', '4', '5', '6', '1', '2', '3', ',', '0', '⌫'].map(k =>
+                `<button class="key${k === '⌫' ? ' fn' : ''}" type="button" data-k="${k}">${k}</button>`).join('');
+
+            function render() {
+                $('tTip').textContent = typed ? typed + ' €' : fmt(tip);
+                $('tTip').parentElement.classList.toggle('empty', !tip);
+                $('tSum').textContent = fmt(total + tip);
+                $('tQuick').querySelectorAll('[data-q]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.q === tip)));
+                const bad = tip > max ? 'Plus de ' + fmt(max) + ' de pourboire : vérifie le montant.' : '';
+                $('tMsg').className = 'split-msg' + (bad ? ' bad' : tip ? ' ok' : '');
+                $('tMsg').textContent = bad || (tip
+                    ? 'Le terminal SumUp doit afficher ' + fmt(total + tip) + ' : ' + fmt(total) + ' de ticket + ' + fmt(tip) + ' de pourboire.'
+                    : 'Touche un montant ou tape le pourboire au pavé.');
+                $('tYes').disabled = !tip || !!bad;
+            }
+
+            $('tPad').onclick = e => {
+                const k = e.target.closest('[data-k]');
+                if (!k) return;
+                let v = typed;
+                if (k.dataset.k === '⌫') v = v.slice(0, -1);
+                else if (k.dataset.k === ',') { if (!v.includes(',')) v = (v || '0') + ','; }
+                else {
+                    const dec = v.includes(',') ? v.split(',')[1].length : -1;
+                    if (dec < 2 && v.replace(',', '').length < 5) v = (v === '0' ? '' : v) + k.dataset.k;
+                }
+                typed = v;
+                tip = Math.round(parseFloat(v.replace(',', '.') || '0') * 100);
+                render();
+            };
+            $('tQuick').onclick = e => { const b = e.target.closest('[data-q]'); if (b) { tip = +b.dataset.q; typed = ''; render(); } };
+            $('tNo').onclick = () => done(null);
+            $('tYes').onclick = () => done(tip);
+            render();
+            $('tipModal').hidden = false;
         });
     }
 
@@ -681,22 +757,27 @@
         $('btnValidate').disabled = true;
         await queue;
         let method, parts = null;
-        // « Retour » dans la fenêtre de partage ramène au choix du mode de paiement
+        // « Retour » dans la fenêtre de partage ou de pourboire ramène au choix du mode de paiement
         for (;;) {
             method = await payBox(t);
-            if (method !== 'split') break;
-            parts = await splitBox(t);
-            if (parts) break;
+            if (method === 'split') {
+                parts = await splitBox(t);
+                if (parts) break;
+            } else if (method === 'tip') {
+                const tip = await tipBox(t);
+                if (tip) { method = 'bancontact'; parts = [{ method, amount: t.total, tip: tip / 100 }]; break; }
+            } else break;
         }
+        const split = parts && parts.length > 1;
         // Deuxième confirmation : un mauvais bouton (espèces / Bancontact) fausserait l'enveloppe
         const sure = method && await confirmBox('Êtes-vous sûr ?',
-            'Ticket n° ' + t.number + ' · ' + t.client + ' · ' + eur(t.total) + (parts
+            'Ticket n° ' + t.number + ' · ' + t.client + ' · ' + eur(t.total) + (split
                 ? ' payé en ' + parts.length + ' parts : ' + describeParts(parts) + surplusText(parts, t.total) + '.'
-                : ' payé en ' + METHODS[method] + '.'),
-            parts ? 'Oui, valider le paiement' : 'Oui, payer en ' + METHODS[method], false, { safe: true, noLabel: 'Annuler' });
+                : ' payé en ' + METHODS[method] + (parts ? tipPlus(parts) + ', soit ' + eur(t.total + tipCents(parts) / 100) + ' sur SumUp' : '') + '.'),
+            split ? 'Oui, valider le paiement' : 'Oui, payer en ' + METHODS[method], false, { safe: true, noLabel: 'Annuler' });
         if (!sure) { renderTicket(); return; }
         try {
-            const d = await api('tickets/' + t.id + '/valider', parts ? { method: 'mixed', parts } : { method });
+            const d = await api('tickets/' + t.id + '/valider', parts ? { method: split ? 'mixed' : method, parts } : { method });
             S.tickets = S.tickets.filter(x => x.id !== t.id);
             S.current = null;
             renderCounts();
@@ -704,7 +785,7 @@
             setMode('list');
             toast('Ticket n° ' + d.ticket.number + ' réglé : ' + (isSplit(d.ticket)
                 ? describeParts(d.ticket.payments) + surplusText(d.ticket.payments, d.ticket.total) + '.'
-                : eur(d.ticket.total) + ' en ' + METHODS[d.ticket.method] + '.'));
+                : eur(d.ticket.total) + ' en ' + METHODS[d.ticket.method] + tipPlus(d.ticket.payments) + '.'));
         } catch (e) { renderTicket(); }
     });
 
@@ -939,7 +1020,7 @@
                 const items = t.lines.map(l => l.qty + ' × ' + l.name).join(', ');
                 return `<tr class="${x ? 'x' : ''}"><td>${t.number}</td><td>${x ? t.cancelledAt : t.paidAt}</td><td class="cl">${esc(t.client)}</td>` +
                     `<td style="font-size:.82rem;color:var(--muted)">${esc(items) || '—'}</td>` +
-                    `<td>${x ? 'Annulé' + (t.reason ? ' · ' + esc(t.reason) : '') : (isSplit(t) ? 'Partagé : ' + describeParts(t.payments) : cap(METHODS[t.method]))}</td><td class="r">${x ? '—' : eur(t.total)}</td>` +
+                    `<td>${x ? 'Annulé' + (t.reason ? ' · ' + esc(t.reason) : '') : (isSplit(t) ? 'Partagé : ' + describeParts(t.payments) : cap(METHODS[t.method]) + tipPlus(t.payments))}</td><td class="r">${x ? '—' : eur(t.total)}</td>` +
                     `<td class="r">${x || !C.ticketPrinter ? '' : `<button class="btn" type="button" data-print="${t.id}">Imprimer</button>`}</td></tr>`;
             }).join('') + '</tbody></table>';
     }
@@ -957,10 +1038,12 @@
         $('cTotal').textContent = eur(s.sales);
         $('cSurRow').hidden = !(s.surplus > 0);
         $('cSur').textContent = eur(s.surplus);
+        $('cTipRow').hidden = !(s.tips > 0);
+        $('cTip').textContent = eur(s.tips);
         $('cCash').textContent = eur(s.cash);
         $('cCashN').textContent = s.cash_count + ' paiement' + (s.cash_count > 1 ? 's' : '') + ' · à glisser dans l’enveloppe';
         $('cBc').textContent = eur(s.bancontact);
-        $('cBcN').textContent = s.bancontact_count + ' paiement' + (s.bancontact_count > 1 ? 's' : '') + ' · encaissé directement sur le terminal';
+        $('cBcN').textContent = s.bancontact_count + ' paiement' + (s.bancontact_count > 1 ? 's' : '') + ' · encaissé directement sur le terminal' + (s.tips > 0 ? ', pourboires compris' : '');
         $('cVat').textContent = 'B ' + eur(s.vat_b) + ' · G ' + eur(s.vat_g) + ' · D ' + eur(s.vat_d);
         $('cEnv').textContent = service.envelope;
         const d = new Date(service.date + 'T12:00:00');
@@ -1185,7 +1268,7 @@
     window.addEventListener('online', pollBar);
     // Rafraîchit la liste des tickets si un autre appareil a travaillé sur le même service
     setInterval(() => {
-        if (!pending && $('modal').hidden && $('payModal').hidden && $('splitModal').hidden && $('clientModal').hidden && ['ticket', 'list'].includes(S.mode)) refresh(true).catch(() => {});
+        if (!pending && $('modal').hidden && $('payModal').hidden && $('splitModal').hidden && $('tipModal').hidden && $('clientModal').hidden && ['ticket', 'list'].includes(S.mode)) refresh(true).catch(() => {});
     }, 20000);
     // Retour d'une impression : on rouvre le ticket qui était affiché
     const params = new URLSearchParams(location.search);

@@ -1,6 +1,7 @@
 <?php
 use App\Models\BarServiceModel;
 use App\Models\BarTicketModel;
+use App\Models\BarTicketPaymentModel;
 
 $eur  = static fn ($n): string => number_format((float) $n, 2, ',', ' ') . ' €';
 $fmt  = static fn (?string $dt): string => $dt ? substr($dt, 11, 5) : '—';
@@ -19,14 +20,16 @@ $short = static function (string $name): string {
     return isset($parts[1]) ? $parts[0] . ' ' . mb_substr($parts[1], 0, 1) . '.' : $name;
 };
 $methods = ['cash' => 'Espèces', 'bancontact' => 'Bancontact'];
-// Ticket partagé : « Partagé » et, en petit, le total de chaque mode (colonne étroite)
+// Ticket partagé : « Partagé » et, en petit, le total de chaque mode (colonne étroite) ; pourboire SumUp compris, signalé en petit
 $mode = static function (object $t, array $parts) use ($methods, $eur): string {
+    $tip = BarTicketPaymentModel::tips($parts);
+    $tipNote = $tip > 0 ? ' <span class="muted">+ ' . str_replace(' €', '', $eur($tip)) . ' pourb.</span>' : '';
     if (count($parts) < 2) {
-        return $methods[$t->payment_method] ?? '—';
+        return ($methods[$t->payment_method] ?? '—') . $tipNote;
     }
     $by = [];
     foreach ($parts as $p) {
-        $by[$p->method] = ($by[$p->method] ?? 0) + (float) $p->amount;
+        $by[$p->method] = ($by[$p->method] ?? 0) + (float) $p->amount + (float) $p->tip;
     }
     $short = [];
     foreach (['cash' => 'esp.', 'bancontact' => 'BC'] as $m => $abbr) {
@@ -34,7 +37,7 @@ $mode = static function (object $t, array $parts) use ($methods, $eur): string {
             $short[] = str_replace(' €', '', $eur($by[$m])) . ' ' . $abbr;
         }
     }
-    return 'Partagé <span class="muted">' . implode(' + ', $short) . '</span>';
+    return 'Partagé <span class="muted">' . implode(' + ', $short) . '</span>' . $tipNote;
 };
 $plural = static fn (int $n): string => $n . ' paiement' . ($n > 1 ? 's' : '');
 ?>
@@ -147,7 +150,12 @@ td, th { vertical-align: top; }
                 <?php endif; ?>
                 <tr class="sum"><td>Total des ventes</td><td class="r"><?= $eur($s['sales']) ?></td></tr>
                 <?php if ($s['surplus'] > 0): ?>
-                <tr><td>Arrondis / pourboires <span class="muted">· payé en plus du ticket</span></td><td class="r"><?= $eur($s['surplus']) ?></td></tr>
+                <tr><td>Arrondis <span class="muted">· parts payées en plus du ticket</span></td><td class="r"><?= $eur($s['surplus']) ?></td></tr>
+                <?php endif; ?>
+                <?php if ($s['tips'] > 0): ?>
+                <tr><td>Pourboires SumUp <span class="muted">· compris dans Bancontact</span></td><td class="r"><?= $eur($s['tips']) ?></td></tr>
+                <?php endif; ?>
+                <?php if ($s['surplus'] > 0 || $s['tips'] > 0): ?>
                 <tr class="sum"><td>Total encaissé</td><td class="r"><?= $eur($s['total']) ?></td></tr>
                 <?php endif; ?>
                 <tr><td>21 % B (bar)</td><td class="r"><?= $eur($s['vat_b']) ?></td></tr>

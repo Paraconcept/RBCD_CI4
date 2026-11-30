@@ -261,7 +261,7 @@ button:focus-visible { outline: .19rem solid #4fc3f7; outline-offset: .12rem; }
 .split-npad .key[disabled] { opacity: .3; box-shadow: none; cursor: default; }
 .split-body { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1rem; align-items: start; }
 .split-rows { display: grid; gap: .45rem; max-height: 56dvh; overflow-y: auto; }
-.split-row { display: grid; grid-template-columns: 4.6rem 8.5rem 1fr 1fr; gap: .5rem; align-items: center; }
+.split-row { display: grid; grid-template-columns: 4.6rem 8.5rem 1fr 1fr 6.4rem; gap: .5rem; align-items: center; }
 .split-row .sl { font-weight: 800; font-size: 1.05rem; line-height: 1.1; }
 .split-row .sl small { display: block; font-size: .72rem; font-weight: 600; color: var(--muted); }
 .split-row .amt { height: 3.4rem; font: 800 1.35rem var(--f-body); font-variant-numeric: tabular-nums; justify-content: flex-end; padding: 0 .8rem; }
@@ -308,3 +308,23 @@ button:focus-visible { outline: .19rem solid #4fc3f7; outline-offset: .12rem; }
 .device input { height: 2.4rem; border: .125rem solid var(--line); border-radius: .5rem; padding: 0 .6rem; font: 600 .9rem var(--f-body); width: 12rem; user-select: text; }
 
 @media (prefers-reduced-motion: reduce) { .caret, .bt.called { animation: none; } }
+
+/* pourboire SumUp : bouton des parts Bancontact et fenêtre du paiement unique */
+.split-row .tip { height: 3.4rem; font-size: .9rem; padding: 0 .4rem; border-style: dashed; color: var(--muted); font-variant-numeric: tabular-nums; }
+.split-row .tip.set { border-style: solid; border-color: #b45309; color: #b45309; font-weight: 800; }
+.split-row .tip.edit { border-color: var(--accent); border-style: solid; color: var(--fg, inherit); box-shadow: 0 0 0 .19rem rgba(28,68,124,.25); }
+.split-rows.many .tip { height: 2.75rem; }
+.modal-box.tip-box { width: 44rem; }
+.tip-body { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1.2rem; align-items: start; }
+.tip-left { display: grid; gap: .7rem; }
+.tip-show { border: .125rem solid var(--accent); border-radius: 1rem; background: var(--soft); display: flex; flex-direction: column; align-items: center; padding: .9rem; gap: .15rem; }
+.tip-show span { font-size: 1rem; font-weight: 700; color: var(--muted); }
+.tip-show b { font: 800 3rem/1.1 var(--f-body); color: var(--accent); font-variant-numeric: tabular-nums; }
+.tip-show.empty { border-style: dashed; border-color: var(--line); background: var(--side); }
+.tip-show.empty b { color: var(--empty); }
+.tip-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: .45rem; }
+.tip-quick .btn { height: 3.2rem; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.tip-quick .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.tip-sum { display: flex; justify-content: space-between; align-items: baseline; border-top: .125rem solid var(--line); padding-top: .6rem; }
+.tip-sum span { font-weight: 700; color: var(--muted); }
+.tip-sum b { font: 800 1.7rem var(--f-body); font-variant-numeric: tabular-nums; }

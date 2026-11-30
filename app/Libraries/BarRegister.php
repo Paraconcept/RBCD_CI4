@@ -21,6 +21,9 @@ class BarRegister
     /** Surplus maximal d'un ticket payé en plusieurs parts : au-delà, c'est une faute de frappe (120 € au lieu de 12 €). */
     public const MAX_SURPLUS = 10;
 
+    /** Pourboire SumUp maximal d'un ticket, même raison. */
+    public const MAX_TIP = 10;
+
     private BaseConnection $db;
     private BarServiceModel $services;
     private BarTicketModel $tickets;
@@ -100,16 +103,17 @@ class BarRegister
             ->get()->getResultObject();
 
         $s = ['open' => 0, 'paid' => 0, 'cancelled' => 0, 'cash' => 0.0, 'cash_count' => 0, 'bancontact' => 0.0, 'bancontact_count' => 0,
-              'split' => 0, 'first_at' => null, 'last_at' => null];
+              'split' => 0, 'tips' => 0.0, 'first_at' => null, 'last_at' => null];
         foreach ($byStatus as $r) {
             $s[$r->status] += (int) $r->n;
             $s['first_at'] = $s['first_at'] === null ? $r->first_at : min($s['first_at'], $r->first_at);
             $s['last_at']  = max((string) $s['last_at'], (string) $r->last_at) ?: null;
         }
 
-        // Les *_count sont des paiements, pas des tickets : un ticket partagé compte une fois par part (comme les transactions SumUp)
+        // Les *_count sont des paiements, pas des tickets : un ticket partagé compte une fois par part (comme les transactions SumUp).
+        // Le pourboire est compté dans son mode : le total Bancontact est celui de SumUp.
         $byMethod = $this->db->table('bar_ticket_payments p')
-            ->select('p.method, COUNT(*) AS n, SUM(p.amount) AS amount')
+            ->select('p.method, COUNT(*) AS n, SUM(p.amount + p.tip) AS amount, SUM(p.tip) AS tip')
             ->join('bar_tickets t', 't.id = p.ticket_id')
             ->where('t.service_id', $serviceId)->where('t.status', 'paid')
             ->groupBy('p.method')
@@ -117,19 +121,22 @@ class BarRegister
         foreach ($byMethod as $r) {
             $s[$r->method]            = round((float) $r->amount, 2);
             $s[$r->method . '_count'] = (int) $r->n;
+            $s['tips']               += (float) $r->tip;
         }
+        $s['tips'] = round($s['tips'], 2);
         $s['split'] = $this->db->table('bar_ticket_payments p')
             ->select('p.ticket_id')
             ->join('bar_tickets t', 't.id = p.ticket_id')
             ->where('t.service_id', $serviceId)->where('t.status', 'paid')
             ->groupBy('p.ticket_id')->having('COUNT(*) >', 1)
             ->countAllResults();
-        // total = encaissé (espèces + Bancontact) ; sales = ventes (tickets) ; surplus = arrondis laissés au club par les parts
+        // total = encaissé (espèces + Bancontact, pourboires compris) ; sales = ventes (tickets) ;
+        // surplus = arrondis laissés au club par les parts ; tips = pourboires SumUp
         $s['total'] = round($s['cash'] + $s['bancontact'], 2);
         $sales = $this->db->table('bar_tickets')->select('COALESCE(SUM(total), 0) AS t')
             ->where('service_id', $serviceId)->where('status', 'paid')->get()->getRowObject();
         $s['sales']   = round((float) $sales->t, 2);
-        $s['surplus'] = round($s['total'] - $s['sales'], 2);
+        $s['surplus'] = round($s['total'] - $s['tips'] - $s['sales'], 2);
 
         $vat = $this->db->table('bar_ticket_lines l')
             ->select('l.vat_group, SUM(l.unit_price * l.quantity) AS amount')
@@ -335,7 +342,8 @@ class BarRegister
     }
 
     /**
-     * $parts : paiement partagé, [['method' => 'cash'|'bancontact', 'amount' => 15.0], ...] dont la somme fait le total du ticket.
+     * $parts : paiement partagé, [['method' => 'cash'|'bancontact', 'amount' => 15.0, 'tip' => 1.0], ...] dont les montants font
+     * le total du ticket ; le pourboire SumUp (facultatif, Bancontact seulement) vient en plus.
      * Sans parts, tout le ticket est payé avec $method.
      */
     public function pay(int $ticketId, string $method, ?array $parts = null): object
@@ -398,6 +406,7 @@ class BarRegister
     /**
      * Parts validées (modes connus, montants positifs au centime), ou exception. La somme peut dépasser le total du ticket
      * (trois joueurs qui paient 12 € chacun un ticket de 35 €) : le surplus est un arrondi en faveur du club, plafonné.
+     * Le pourboire SumUp d'une part Bancontact est à part, plafonné lui aussi.
      */
     private function checkParts(array $parts, float $total): array
     {
@@ -406,6 +415,7 @@ class BarRegister
         }
         $clean = [];
         $cents = 0;
+        $tips  = 0;
         foreach ($parts as $p) {
             $m = is_array($p) ? ($p['method'] ?? null) : null;
             $a = is_array($p) && is_numeric($p['amount'] ?? null) ? (int) round((float) $p['amount'] * 100) : 0;
@@ -415,8 +425,16 @@ class BarRegister
             if ($a <= 0) {
                 throw new BarRegisterException('Chaque part doit avoir un montant.');
             }
-            $clean[] = ['method' => $m, 'amount' => $a / 100];
+            $t = is_array($p) && is_numeric($p['tip'] ?? null) ? (int) round((float) $p['tip'] * 100) : 0;
+            if ($t < 0) {
+                throw new BarRegisterException('Un pourboire ne peut pas être négatif.');
+            }
+            if ($t > 0 && $m !== 'bancontact') {
+                throw new BarRegisterException('Le pourboire SumUp ne s\'ajoute qu\'à un paiement par Bancontact.');
+            }
+            $clean[] = ['method' => $m, 'amount' => $a / 100, 'tip' => $t / 100];
             $cents  += $a;
+            $tips   += $t;
         }
         if (!$clean) {
             throw new BarRegisterException('Choisissez le mode de paiement : espèces ou Bancontact.');
@@ -429,13 +447,16 @@ class BarRegister
         if ($cents - $due > self::MAX_SURPLUS * 100) {
             throw new BarRegisterException('Les parts dépassent le ticket de plus de ' . self::MAX_SURPLUS . ' € : vérifiez les montants.');
         }
+        if ($tips > self::MAX_TIP * 100) {
+            throw new BarRegisterException('Plus de ' . self::MAX_TIP . ' € de pourboire : vérifiez le montant.');
+        }
         return $clean;
     }
 
     private function savePayments(int $ticketId, array $parts): void
     {
         foreach ($parts as $p) {
-            $this->payments->insert(['ticket_id' => $ticketId, 'method' => $p['method'], 'amount' => $p['amount']]);
+            $this->payments->insert(['ticket_id' => $ticketId, 'method' => $p['method'], 'amount' => $p['amount'], 'tip' => $p['tip']]);
         }
     }
 

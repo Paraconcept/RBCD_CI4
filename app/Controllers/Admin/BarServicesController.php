@@ -102,14 +102,20 @@ class BarServicesController extends BaseController
         ]);
     }
 
-    /** Correction du mode de paiement d'un ticket payé (parts en espèces / Bancontact) ; recalcule les totaux d'un service clôturé. */
+    /** Correction du mode de paiement d'un ticket payé (parts en espèces / Bancontact, pourboire SumUp) ; recalcule les totaux d'un service clôturé. */
     public function correctPayment(int $ticketId)
     {
         $methods = (array) $this->request->getPost('method');
         $amounts = (array) $this->request->getPost('amount');
+        $tips    = (array) $this->request->getPost('tip');
         $parts   = [];
         foreach ($methods as $i => $m) {
-            $parts[] = ['method' => $m, 'amount' => str_replace(',', '.', trim((string) ($amounts[$i] ?? '')))];
+            $tip     = str_replace(',', '.', trim((string) ($tips[$i] ?? '')));
+            $parts[] = [
+                'method' => $m,
+                'amount' => str_replace(',', '.', trim((string) ($amounts[$i] ?? ''))),
+                'tip'    => $m === 'bancontact' && $tip !== '' ? $tip : 0,
+            ];
         }
         try {
             $ticket = (new BarRegister())->correctPayment($ticketId, $parts, (int) session()->get('member_id') ?: null);

@@ -148,7 +148,8 @@ $asset = static fn (string $path): string => base_url($path) . '?v=' . @filemtim
                     <div class="label" style="margin-bottom:.3rem">Par mode de paiement</div>
                     <div class="pm-row"><div><b>Espèces</b><small id="cCashN"></small></div><span class="v" id="cCash"></span></div>
                     <div class="pm-row"><div><b>Bancontact (SumUp)</b><small id="cBcN"></small></div><span class="v" id="cBc"></span></div>
-                    <div class="pm-row" id="cSurRow" hidden><div><b>dont arrondis / pourboires</b><small>payé en plus des tickets, en faveur du club</small></div><span class="v" id="cSur"></span></div>
+                    <div class="pm-row" id="cSurRow" hidden><div><b>dont arrondis</b><small>parts payées en plus des tickets, en faveur du club</small></div><span class="v" id="cSur"></span></div>
+                    <div class="pm-row" id="cTipRow" hidden><div><b>dont pourboires SumUp</b><small>ajoutés par les clients sur le terminal, en faveur du club</small></div><span class="v" id="cTip"></span></div>
                     <div class="pm-row"><div><b>TVA 21 % B (bar) · G (gougouilles) · D (divers)</b><small>Pour l'encodage de l'enveloppe</small></div><span class="v" id="cVat" style="font-size:1.05rem"></span></div>
                 </div>
                 <div></div>
@@ -208,6 +209,7 @@ $asset = static fn (string $path): string => base_url($path) . '?v=' . @filemtim
             <button class="btn" type="button" data-m="cash">Espèces</button>
             <button class="btn" type="button" data-m="bancontact">Bancontact<small>encaisser d'abord sur SumUp</small></button>
         </div>
+        <button class="btn split-open" type="button" data-m="tip">Bancontact + pourboire<small>le client a ajouté un pourboire sur le terminal SumUp</small></button>
         <button class="btn split-open" type="button" data-m="split">Partager le paiement<small>plusieurs personnes paient, en espèces ou par Bancontact</small></button>
         <button class="btn" type="button" id="pNo">Annuler</button>
     </div>
@@ -224,6 +226,23 @@ $asset = static fn (string $path): string => base_url($path) . '?v=' . @filemtim
         </div>
         <p class="split-msg" id="sMsg"></p>
         <div class="acts"><button class="btn" type="button" id="sNo">Retour</button><button class="btn primary" type="button" id="sYes">Valider le paiement</button></div>
+    </div>
+</div>
+
+<div class="modal" id="tipModal" hidden>
+    <div class="modal-box tip-box">
+        <h3 id="tTitle"></h3>
+        <p id="tText"></p>
+        <div class="tip-body">
+            <div class="tip-left">
+                <div class="tip-show"><span>Pourboire</span><b id="tTip"></b></div>
+                <div class="tip-quick" id="tQuick"></div>
+                <div class="tip-sum"><span>Total à lire sur SumUp</span><b id="tSum"></b></div>
+            </div>
+            <div class="split-pad" id="tPad"></div>
+        </div>
+        <p class="split-msg" id="tMsg"></p>
+        <div class="acts"><button class="btn" type="button" id="tNo">Retour</button><button class="btn primary" type="button" id="tYes">Valider le paiement</button></div>
     </div>
 </div>
 

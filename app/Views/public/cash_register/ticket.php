@@ -75,6 +75,9 @@ td { padding: .6mm 0; vertical-align: top; }
         <?php if ($split): foreach ($payments as $i => $p): ?>
         <tr class="small"><td>Part <?= $i + 1 ?> · <?= BarTicketPaymentModel::METHODS[$p->method] ?></td><td class="r"><?= $eur($p->amount) ?></td></tr>
         <?php endforeach; endif; ?>
+        <?php $tip = BarTicketPaymentModel::tips($payments); if ($ticket->status === 'paid' && $tip > 0): ?>
+        <tr class="small"><td>Pourboire SumUp · merci !</td><td class="r"><?= $eur($tip) ?></td></tr>
+        <?php endif; ?>
         <?php $paidSum = array_sum(array_map(static fn ($p) => (float) $p->amount, $payments));
         if ($ticket->status === 'paid' && $paidSum - (float) $ticket->total > 0.004): ?>
         <tr class="small"><td>Arrondi en faveur du club</td><td class="r"><?= $eur($paidSum - (float) $ticket->total) ?></td></tr>

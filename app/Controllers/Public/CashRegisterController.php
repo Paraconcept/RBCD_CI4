@@ -61,6 +61,7 @@ class CashRegisterController extends BaseController
                 'slots'       => BarProductModel::SLOTS,
                 'lateAfter'   => self::LATE_AFTER_MINUTES,
                 'maxSurplus'  => BarRegister::MAX_SURPLUS,
+                'maxTip'      => BarRegister::MAX_TIP,
                 'ticketPrinter' => self::TICKET_PRINTER,
                 'eveningFrom' => BarServiceModel::EVENING_FROM,
                 'openingFloat' => BarServiceModel::OPENING_FLOAT,
@@ -348,7 +349,7 @@ class CashRegisterController extends BaseController
             'paidAt'      => $t->paid_at ? substr((string) $t->paid_at, 11, 5) : null,
             'cancelledAt' => $t->cancelled_at ? substr((string) $t->cancelled_at, 11, 5) : null,
             'reason'      => $t->cancel_reason,
-            'payments'    => array_map(static fn ($p) => ['method' => $p->method, 'amount' => (float) $p->amount], $payments),
+            'payments'    => array_map(static fn ($p) => ['method' => $p->method, 'amount' => (float) $p->amount, 'tip' => (float) $p->tip], $payments),
             'lines'       => array_map(static fn ($l) => [
                 'productId' => $l->product_id !== null ? (int) $l->product_id : null,
                 'name'      => $l->product_name,
