@@ -46,7 +46,7 @@ $plural    = static fn (int $n, string $w): string => $n . ' ' . $w . ($n > 1 ? 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Récapitulatif <?= esc($service->envelope_code) ?> · ticket</title>
 <style>
-@page { size: 80mm 297mm; margin: 0; }
+@page { size: 72mm 297mm; margin: 0; }
 * { box-sizing: border-box; }
 body { font-family: Arial, Helvetica, sans-serif; font-size: 9.5pt; color: #000; margin: 0; background: #ebeaf2; }
 .ticket { background: #fff; width: 80mm; margin: 20px auto; padding: 4mm 4mm 6mm; }
@@ -87,7 +87,8 @@ td { padding: .7mm 0; vertical-align: top; }
 .toolbar .back { background: #fff; color: #121826; }
 @media print {
     body { background: #fff; }
-    .ticket { margin: 0; }
+    /* Rouleau 80 mm : 72 mm imprimables (pilote POS-80), sans marge sur les côtés */
+    .ticket { margin: 0; width: 72mm; padding-left: 0; padding-right: 0; }
     .toolbar { display: none; }
 }
 </style>
@@ -206,7 +207,7 @@ td { padding: .7mm 0; vertical-align: top; }
     const fit = () => {
         const mm = Math.ceil(document.getElementById('ticket').getBoundingClientRect().height * 25.4 / 96) + 2;
         const st = document.getElementById('pageSize') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 'pageSize' }));
-        st.textContent = '@page { size: 80mm ' + mm + 'mm; margin: 0; }';
+        st.textContent = '@page { size: 72mm ' + mm + 'mm; margin: 0; }';
     };
     window.addEventListener('beforeprint', fit);
     window.addEventListener('load', () => { fit(); <?= empty($noAutoPrint) ? 'setTimeout(() => window.print(), 300);' : '' ?> });
