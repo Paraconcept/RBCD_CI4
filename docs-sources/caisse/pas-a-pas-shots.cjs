@@ -292,6 +292,18 @@ const W = 1194, H = 834;
     await p.emulateMediaType('screen');
     console.log('Recapitulatif_ticket_80mm_exemple.pdf');
 
+    // Ticket client 80 mm : le ticket d'équipe payé en 3 parts
+    await p.goto(`${BASE}/caisse/ticket/${team.id}/imprimer?apercu=1`, { waitUntil: 'networkidle0' });
+    await p.evaluate((pairs) => {
+      const w = document.createTreeWalker(document.getElementById('ticket'), NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) w.currentNode.nodeValue = pairs.reduce((t, [real, f]) => t.split(real).join(f), w.currentNode.nodeValue).replace(/\b\d\d:(\d\d)\b/g, (m, mm) => '15:' + mm);
+    }, NAME_PAIRS);
+    await p.emulateMediaType('print');
+    await p.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+    await p.pdf({ path: path.resolve(__dirname, '../build/Ticket_client_80mm_exemple.pdf'), preferCSSPageSize: true, printBackground: true });
+    await p.emulateMediaType('screen');
+    console.log('Ticket_client_80mm_exemple.pdf');
+
     // Guide du comité : tickets du service et correction d'un paiement (fenêtre ouverte sur le ticket d'équipe)
     const sid = require('crypto').randomBytes(16).toString('hex');
     const sessFile = path.resolve(__dirname, '../../writable/session/ci_session' + sid);

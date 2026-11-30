@@ -26,8 +26,8 @@ class CashRegisterController extends BaseController
     // Un ticket ouvert depuis plus longtemps est signalé dans « Tickets en cours »
     public const LATE_AFTER_MINUTES = 60;
 
-    // Pas encore d'imprimante à tickets (80 mm) au bar : les boutons d'impression du ticket client restent grisés
-    public const TICKET_PRINTER = false;
+    // Imprimante thermique 80 mm au bar (MUNBYN) : boutons d'impression du ticket client actifs ; false les grise
+    public const TICKET_PRINTER = true;
 
     private BarRegister $register;
     private BarServiceModel $services;
@@ -292,6 +292,7 @@ class CashRegisterController extends BaseController
             'lines'    => (new BarTicketLineModel())->where('ticket_id', $ticketId)->orderBy('id')->findAll(),
             'payments' => (new BarTicketPaymentModel())->where('ticket_id', $ticketId)->orderBy('id')->findAll(),
             'service' => $this->services->getWithNames((int) $ticket->service_id),
+            'noAutoPrint' => (bool) $this->request->getGet('apercu'),
         ]);
     }
 

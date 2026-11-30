@@ -18,10 +18,10 @@ $status = ['paid' => $paidHow, 'cancelled' => '<b>Ticket annulé</b>', 'open' =>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ticket <?= BarTicketModel::formatNumber((int) $ticket->number) ?></title>
 <style>
-@page { size: A4 portrait; margin: 12mm; }
+@page { size: 80mm 297mm; margin: 0; }
 * { box-sizing: border-box; }
 body { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; color: #000; margin: 0; background: #ebeaf2; }
-.ticket { background: #fff; width: 80mm; margin: 20px auto; padding: 5mm 5mm 7mm; }
+.ticket { background: #fff; width: 80mm; margin: 20px auto; padding: 4mm 4mm 6mm; }
 .c { text-align: center; }
 .club { font-size: 12pt; font-weight: bold; margin-top: 1mm; }
 .small { font-size: 8pt; }
@@ -40,7 +40,7 @@ td { padding: .6mm 0; vertical-align: top; }
 .toolbar .back { background: #fff; color: #121826; }
 @media print {
     body { background: #fff; }
-    .ticket { margin: 0; padding: 0; }
+    .ticket { margin: 0; }
     .toolbar { display: none; }
 }
 </style>
@@ -50,9 +50,9 @@ td { padding: .6mm 0; vertical-align: top; }
     <button class="print" type="button" onclick="window.print()">Imprimer</button>
     <a class="back" href="<?= base_url('caisse') . ($ticket->status === 'open' ? '?ticket=' . (int) $ticket->id : '?vue=tickets') ?>">Retour à la caisse</a>
 </div>
-<div class="ticket">
+<div class="ticket" id="ticket">
     <div class="c">
-        <img src="<?= base_url('assets/images/Ecusson_RBCD.png') ?>" style="width:15mm" alt="">
+        <img src="<?= base_url('assets/images/Ecusson_RBCD.png') ?>" style="width:15mm;filter:grayscale(1) contrast(1.3)" alt="">
         <div class="club">Royal Billard Club Disonais</div>
         <div class="small">Chalet de Bonvoisin · Av. Reine Élisabeth 46B<br>4820 Dison</div>
     </div>
@@ -91,6 +91,17 @@ td { padding: .6mm 0; vertical-align: top; }
     <div class="rule"></div>
     <div class="c small">Merci et bonne partie !<br>Justificatif interne du club, ne tient pas lieu de facture.</div>
 </div>
-<script>window.addEventListener('load', () => setTimeout(() => window.print(), 300));</script>
+<script>
+// Rouleau 80 mm : une seule page, à la hauteur exacte du ticket
+(function () {
+    const fit = () => {
+        const mm = Math.ceil(document.getElementById('ticket').getBoundingClientRect().height * 25.4 / 96) + 2;
+        const st = document.getElementById('pageSize') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 'pageSize' }));
+        st.textContent = '@page { size: 80mm ' + mm + 'mm; margin: 0; }';
+    };
+    window.addEventListener('beforeprint', fit);
+    window.addEventListener('load', () => { fit(); <?= empty($noAutoPrint) ? 'setTimeout(() => window.print(), 300);' : '' ?> });
+})();
+</script>
 </body>
 </html>
