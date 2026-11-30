@@ -29,8 +29,8 @@ use App\Models\BarTicketModel; ?>
     <form method="post" action="<?= base_url('admin/caisse/parametres') ?>" class="form-inline">
       <?= csrf_field() ?>
       <label for="ticket_start" class="mr-2 font-weight-bold">Numéro du premier ticket</label>
-      <input type="number" min="1" max="99999999" step="1" name="ticket_start" id="ticket_start" class="form-control mr-2" style="width:150px"
-             value="<?= esc(old('ticket_start', (string) $start)) ?>" required>
+      <input type="text" inputmode="numeric" pattern="[0-9]{1,8}" maxlength="8" name="ticket_start" id="ticket_start" class="form-control mr-2 text-right" style="width:150px"
+             value="<?= esc(old('ticket_start', BarTicketModel::formatNumber((int) $start))) ?>" title="Un nombre entier, par exemple 0001" required>
       <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i>Enregistrer</button>
     </form>
     <small class="text-muted d-block mt-2">Le changement vaut pour le prochain ticket créé à la caisse, même pendant un service en cours.</small>
