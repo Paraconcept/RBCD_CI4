@@ -95,7 +95,7 @@
                 <li><b>Joueurs</b> : nom (recherche), prénom, club, licence, <b>catégorie</b> et <b>points à réaliser</b> (handicap possible).</li>
                 <li><b>Règles</b> : discipline, format, limite de reprises, reprises inégales, chrono par coup ; en 3 bandes, <b>par sets</b> (sets gagnants ; <b>points par set</b> dans la fiche de chaque joueur).</li>
                 <li><b>Feuille à signer</b> (cochée par défaut) : en fin de partie, les deux joueurs et l'arbitre signent la feuille de match sur le Chromebook.</li>
-                <li><b>Envoi des résultats</b> : à qui envoyer la feuille de match (page 8).</li>
+                <li><b>Envoi des résultats</b> : à qui envoyer la feuille de match (pages 8 et 9).</li>
             </ul>
             <div class="note green"><p>Le joueur qui commence (choisi au billard) passe toujours à gauche, en blanc : l'ordre des joueurs ici n'a pas d'importance.</p></div>
         </div>
@@ -144,30 +144,50 @@
 
 <!-- ============================ 7 bis. ENVOI DES RÉSULTATS ============================ -->
 <section class="page">
-    <header class="head"><div class="num">6</div><div><h1>Envoi des résultats</h1><p>Formulaire de la rencontre › « Envoi des résultats »</p></div><img src="img/ecusson.png" alt=""></header>
+    <header class="head"><div class="num">6</div><div><h1>Envoi des résultats</h1><p>Formulaire de la rencontre › « Envoi des résultats » — les destinataires</p></div><img src="img/ecusson.png" alt=""></header>
     <div class="body" style="flex-direction:column;gap:5mm">
         <img class="shot" src="img/match_recipients.png" alt="">
         <div class="two">
             <ul class="steps">
                 <li>Dans chaque rencontre officielle, cochez <b>à qui envoyer les résultats</b>. Chaque destinataire a son <b>adresse e-mail</b> (modifiable pour ce match) et son nom.</li>
                 <li><b>Joueur 1</b> et <b>Joueur 2</b> : cochés par défaut. Leur adresse se remplit dès qu'on choisit le joueur ou qu'on encode sa <b>licence</b> : fiche du membre RBCD, joueur déjà encodé, sinon <b>site de la fédération</b> (frbb-kbbb.be). Pour un joueur extérieur, le <b>club</b> de la saison est repris aussi (« 4210B » : club de la carte B). Si la licence est celle d'un autre joueur à la fédération, rien n'est repris et un avertissement rouge s'affiche. La loupe <i class="fas fa-search"></i> relance la recherche ; une adresse restée vide est recherchée au moment de l'envoi.</li>
+            </ul>
+            <ul class="steps" style="counter-reset: step 2">
                 <li><b>Directeur sportif du RBC Disonais</b> : toujours coché par défaut. <b>Directeur sportif régional</b> : adresse des Paramètres, non coché. <b>Responsable CDR</b> : coché d'office pour une Coupe des Régions (rencontre d'équipe CDR, ou compétition « CDR… »).</li>
                 <li><b>Directeur sportif du club organisateur</b> : adresse à taper ; les adresses déjà utilisées sont proposées. Taper l'adresse coche la case.</li>
-                <li><b>Envoi automatique</b> : une minute après la fin du match (le temps de corriger), ou dès la signature si « Feuille à signer » est coché. Sans signature, la feuille part quand même 15 minutes après la fin. Feuille de match PDF en pièce jointe et résumé du match ; les réponses arrivent sur ds@rbcd.be.</li>
             </ul>
-            <div class="col">
-                <div class="note green"><p><b>Suivi</b> — la feuille de match (icône <i class="fas fa-list-ol"></i>) indique la date et les destinataires de l'envoi. <b>Envoyer / Renvoyer les résultats</b> l'envoie à la main, même sans signature (rencontre non signée, envoi raté…).</p></div>
-                <div class="note orange"><p><b>Au billard</b>, l'écran de fin montre où en est l'envoi : en vert « Feuille de match envoyée à 21:42 » et ses destinataires, en orange l'attente (signature, heure d'envoi), en rouge un <b>échec</b> : il faut alors la renvoyer depuis l'administration, qui affiche l'erreur.</p></div>
-                <div class="note"><p>Une adresse vidée reprend celle par défaut. Changer le DSR ou le responsable CDR dans les <b>Paramètres</b> ne modifie pas les rencontres déjà encodées.</p></div>
-            </div>
         </div>
     </div>
     <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b></span><span>8</span></footer>
 </section>
 
+<section class="page">
+    <header class="head"><div class="num">7</div><div><h1>Envoi des résultats : l'envoi et le suivi</h1><p>La feuille de match part toute seule ; on peut la renvoyer à la main</p></div><img src="img/ecusson.png" alt=""></header>
+    <div class="body" style="flex-direction:column;gap:5mm">
+        <div class="flow">
+            <div class="card"><div class="ico" style="width:12mm;height:12mm;font-size:5.5mm;background:var(--navy);color:var(--yellow);margin-bottom:3mm"><i class="fas fa-flag-checkered"></i></div><h3>Fin du match</h3>
+                <p>L'envoi part <b>une minute</b> après la fin du match : le temps de corriger une erreur de saisie.</p></div>
+            <div class="card"><div class="ico" style="width:12mm;height:12mm;font-size:5.5mm;background:var(--navy);color:var(--yellow);margin-bottom:3mm"><i class="fas fa-signature"></i></div><h3>« Feuille à signer » cochée</h3>
+                <p>L'envoi part <b>dès la signature</b>. Sans signature, la feuille part quand même <b>15 minutes</b> après la fin.</p></div>
+            <div class="card"><div class="ico" style="width:12mm;height:12mm;font-size:5.5mm;background:var(--navy);color:var(--yellow);margin-bottom:3mm"><i class="fas fa-envelope"></i></div><h3>Ce que reçoivent les destinataires</h3>
+                <p>La <b>feuille de match PDF</b> en pièce jointe et un résumé du match. Les réponses arrivent sur <b>ds@rbcd.be</b>.</p></div>
+        </div>
+        <div class="two">
+            <div class="col">
+                <div class="note"><p>Une adresse vidée reprend celle par défaut. Changer le DSR ou le responsable CDR dans les <b>Paramètres</b> ne modifie pas les rencontres déjà encodées.</p></div>
+                <div class="note orange"><p><b>Au billard</b>, l'écran de fin montre où en est l'envoi : en vert « Feuille de match envoyée à 21:42 » et ses destinataires, en orange l'attente (signature, heure d'envoi), en rouge un <b>échec</b> : il faut alors la renvoyer depuis l'administration, qui affiche l'erreur.</p></div>
+            </div>
+            <div class="col">
+                <div class="note green"><p><b>Suivi</b> — la feuille de match (icône <i class="fas fa-list-ol"></i>) indique la date et les destinataires de l'envoi. <b>Envoyer / Renvoyer les résultats</b> l'envoie à la main, même sans signature (rencontre non signée, envoi raté…).</p></div>
+            </div>
+        </div>
+    </div>
+    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b></span><span>9</span></footer>
+</section>
+
 <!-- ============================ 8. RENCONTRE D'ÉQUIPE : FICHE ============================ -->
 <section class="page">
-    <header class="head"><div class="num">7</div><div><h1>Coupe des Régions : la fiche de rencontre</h1><p>Marquoirs › Rencontres d'équipe › « Nouvelle rencontre d'équipe »</p></div><img src="img/ecusson.png" alt=""></header>
+    <header class="head"><div class="num">8</div><div><h1>Coupe des Régions : la fiche de rencontre</h1><p>Marquoirs › Rencontres d'équipe › « Nouvelle rencontre d'équipe »</p></div><img src="img/ecusson.png" alt=""></header>
     <div class="body">
         <div class="col wide"><img class="shot" src="img/team_form.png" alt=""></div>
         <div class="col text">
@@ -180,12 +200,12 @@
             </ul>
         </div>
     </div>
-    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b></span><span>9</span></footer>
+    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b></span><span>10</span></footer>
 </section>
 
 <!-- ============================ 9. RENCONTRE D'ÉQUIPE : MATCHS ============================ -->
 <section class="page">
-    <header class="head"><div class="num">8</div><div><h1>Coupe des Régions : les matchs</h1><p>Fiche de rencontre › « Ajouter un match »</p></div><img src="img/ecusson.png" alt=""></header>
+    <header class="head"><div class="num">9</div><div><h1>Coupe des Régions : les matchs</h1><p>Fiche de rencontre › « Ajouter un match »</p></div><img src="img/ecusson.png" alt=""></header>
     <div class="body">
         <div class="col wide"><img class="shot crop" style="height:158mm" src="img/team_match_create.png" alt=""></div>
         <div class="col text">
@@ -199,12 +219,12 @@
             <div class="note"><p>Un match déjà encodé comme rencontre individuelle peut être <b>rattaché</b> à la fiche (et détaché).</p></div>
         </div>
     </div>
-    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b></span><span>10</span></footer>
+    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b></span><span>11</span></footer>
 </section>
 
 <!-- ============================ 10. RENCONTRE D'ÉQUIPE : RÉSULTAT ============================ -->
 <section class="page">
-    <header class="head"><div class="num">9</div><div><h1>Coupe des Régions : résultat et envoi</h1><p>La page de la rencontre</p></div><img src="img/ecusson.png" alt=""></header>
+    <header class="head"><div class="num">10</div><div><h1>Coupe des Régions : résultat et envoi</h1><p>La page de la rencontre</p></div><img src="img/ecusson.png" alt=""></header>
     <div class="body">
         <div class="col wide"><img class="shot crop" style="height:158mm" src="img/team_show.png" alt=""></div>
         <div class="col text">
@@ -217,12 +237,12 @@
             <div class="note green"><p><b>Clôture au billard</b> — le jour même, « Clôturer la rencontre » apparaît sur chaque Chromebook : les capitaines signent et impriment la feuille récapitulative. L'état (« signée le … ») s'affiche ici. L'envoi par e-mail se fait tout seul ; un échec s'affiche ici en rouge.</p></div>
         </div>
     </div>
-    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b></span><span>11</span></footer>
+    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b></span><span>12</span></footer>
 </section>
 
 <!-- ============================ 11. FINALES : CRÉATION ============================ -->
 <section class="page">
-    <header class="head"><div class="num">10</div><div><h1>Finales et poules : la création</h1><p>Marquoirs › Finales et poules › « Nouvelle finale ou poule »</p></div><img src="img/ecusson.png" alt=""></header>
+    <header class="head"><div class="num">11</div><div><h1>Finales et poules : la création</h1><p>Marquoirs › Finales et poules › « Nouvelle finale ou poule »</p></div><img src="img/ecusson.png" alt=""></header>
     <div class="body">
         <div class="col wide"><img class="shot crop" style="height:158mm" src="img/final_form.png" alt=""></div>
         <div class="col text">
@@ -237,12 +257,12 @@
             <div class="note orange"><p>Tant qu'aucun match n'a commencé, tout est modifiable (les matchs sont régénérés). Ensuite, seuls le nom, les dates, le type et les codes club changent.</p></div>
         </div>
     </div>
-    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b></span><span>12</span></footer>
+    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b></span><span>13</span></footer>
 </section>
 
 <!-- ============================ 12. FINALES : SUIVI ============================ -->
 <section class="page">
-    <header class="head"><div class="num">11</div><div><h1>Finales et poules : le déroulement</h1><p>La page de la finale</p></div><img src="img/ecusson.png" alt=""></header>
+    <header class="head"><div class="num">12</div><div><h1>Finales et poules : le déroulement</h1><p>La page de la finale</p></div><img src="img/ecusson.png" alt=""></header>
     <div class="body">
         <div class="col wide"><img class="shot crop" style="height:158mm" src="img/final_show.png" alt=""></div>
         <div class="col text">
@@ -256,12 +276,12 @@
             <div class="note"><p>Les matchs de classement comptent dans les points et les moyennes : ils ne donnent pas la place à eux seuls.</p></div>
         </div>
     </div>
-    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b></span><span>13</span></footer>
+    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b></span><span>14</span></footer>
 </section>
 
 <!-- ============================ 12 bis. FINALES : FEUILLES DE CLASSEMENT ============================ -->
 <section class="page">
-    <header class="head"><div class="num">12</div><div><h1>Finales : les feuilles de classement</h1><p>Page de la finale › « Feuille de classement »</p></div><img src="img/ecusson.png" alt=""></header>
+    <header class="head"><div class="num">13</div><div><h1>Finales : les feuilles de classement</h1><p>Page de la finale › « Feuille de classement »</p></div><img src="img/ecusson.png" alt=""></header>
     <div class="body">
         <div class="col" style="flex:0 0 96mm"><img class="shot" style="width:96mm" src="img/final_pdf_championship.png" alt="">
             <div class="caption">Championnat régional (FRBB-LL)</div></div>
@@ -276,12 +296,12 @@
             </ul>
         </div>
     </div>
-    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b></span><span>14</span></footer>
+    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b></span><span>15</span></footer>
 </section>
 
 <!-- ============================ 13. POULES 5 QUILLES : CRÉATION ============================ -->
 <section class="page">
-    <header class="head"><div class="num">13</div><div><h1>Soirée Poule 5 Quilles : la création</h1><p>Marquoirs › Poules 5 Quilles › « Nouvelle poule »</p></div><img src="img/ecusson.png" alt=""></header>
+    <header class="head"><div class="num">14</div><div><h1>Soirée Poule 5 Quilles : la création</h1><p>Marquoirs › Poules 5 Quilles › « Nouvelle poule »</p></div><img src="img/ecusson.png" alt=""></header>
     <div class="body">
         <div class="col wide"><img class="shot crop" style="height:158mm" src="img/skittles_form.png" alt=""></div>
         <div class="col text">
@@ -295,12 +315,12 @@
             <div class="note orange"><p>Tant qu'aucun match n'a commencé, tout est modifiable (les matchs sont régénérés). Ensuite, seuls le nom, la date, le billard du marquoir et les destinataires changent.</p></div>
         </div>
     </div>
-    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b></span><span>15</span></footer>
+    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b></span><span>16</span></footer>
 </section>
 
 <!-- ============================ 14. POULES 5 QUILLES : SUIVI ET FEUILLE ============================ -->
 <section class="page">
-    <header class="head"><div class="num">14</div><div><h1>Soirée Poule 5 Quilles : suivi et feuille récapitulative</h1><p>La page de la poule</p></div><img src="img/ecusson.png" alt=""></header>
+    <header class="head"><div class="num">15</div><div><h1>Soirée Poule 5 Quilles : suivi et feuille récapitulative</h1><p>La page de la poule</p></div><img src="img/ecusson.png" alt=""></header>
     <div class="body">
         <div class="col wide"><img class="shot crop" style="height:82mm" src="img/skittles_show.png" alt="">
             <ul class="steps" style="margin-top:3mm">
@@ -313,7 +333,7 @@
         <div class="col" style="flex:0 0 76mm"><img class="shot" style="width:76mm" src="img/skittles_pdf.png" alt="">
             <div class="caption">La feuille récapitulative, modèle FRBB Liège-Luxembourg, signée par les trois joueurs.</div></div>
     </div>
-    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b></span><span>16</span></footer>
+    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b></span><span>17</span></footer>
 </section>
 
 <!-- ============================ 13. JOUEURS EXTERNES ET QUESTIONS ============================ -->
@@ -331,7 +351,7 @@
             <div class="note green"><p><b>En direct</b> — les rencontres officielles du jour sont visibles sur le site (Saison › En direct), jamais les amicales.</p></div>
         </div>
     </div>
-    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b> · Une question ? ds@rbcd.be</span><span>17</span></footer>
+    <footer class="foot"><span>RBC Disonais · <b>Guide du directeur sportif</b> · Une question ? ds@rbcd.be</span><span>18</span></footer>
 </section>
 
 </body>

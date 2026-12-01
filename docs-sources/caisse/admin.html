@@ -35,9 +35,9 @@
     <div class="body" style="flex-direction:column;gap:5mm">
         <div class="flow">
             <div class="card"><div class="ico" style="width:12mm;height:12mm;font-size:5.5mm;background:var(--navy);color:var(--yellow);margin-bottom:3mm"><i class="fas fa-gear"></i></div><h3>Une fois pour toutes</h3>
-                <p><b>Catalogue</b> : catégories, produits, prix, TVA.<br><b>Paramètres</b> : numéro du premier ticket, pour suivre les tickets papier ; photos sur les touches (oui / non).<br><b>La tablette du bar</b> : l'autoriser une fois (page 10).</p></div>
+                <p><b>Catalogue</b> : catégories, produits, prix, TVA.<br><b>Paramètres</b> : numéro du premier ticket, pour suivre les tickets papier ; <b>fond de caisse</b> attendu (200 € par défaut) ; photos sur les touches (oui / non).<br><b>La tablette du bar</b> : l'autoriser une fois (page 10).</p></div>
             <div class="card"><div class="ico" style="width:12mm;height:12mm;font-size:5.5mm;background:var(--navy);color:var(--yellow);margin-bottom:3mm"><i class="fas fa-cash-register"></i></div><h3>À chaque service, au bar</h3>
-                <p>Le barman <b>ouvre</b> le service, tient un <b>ticket par client</b>, puis <b>clôture</b> : récapitulatif imprimé et argent dans l'enveloppe. Mode d'emploi : <b>How to caisse</b>.</p></div>
+                <p>Le barman <b>ouvre</b> le service, tient un <b>ticket par client</b>, puis <b>clôture</b> : ticket récapitulatif imprimé au bar et argent dans l'enveloppe. Mode d'emploi : <b>How to caisse</b>.</p></div>
             <div class="card"><div class="ico" style="width:12mm;height:12mm;font-size:5.5mm;background:var(--navy);color:var(--yellow);margin-bottom:3mm"><i class="fas fa-scale-balanced"></i></div><h3>Chaque semaine, le trésorier</h3>
                 <p><b>Services &amp; enveloppes</b> : comparer les <b>espèces attendues</b> au contenu de chaque enveloppe, puis encoder l'enveloppe en Trésorerie.</p></div>
         </div>
@@ -118,17 +118,17 @@
     <div class="body">
         <div class="col wide"><img class="shot crop" style="height:80mm" src="img/a03_services.png" alt="">
             <div class="note" style="margin-top:4mm"><p><b>État</b> — <span class="tag" style="background:#ffc107;color:#1b2233">Ouvert</span> service en cours au bar (les chiffres bougent encore) ; <span class="tag" style="background:#28a745">Clôturé</span> chiffres figés, avec l'heure de clôture.</p></div>
+            <div class="note orange" style="margin-top:4mm"><p>Le sélecteur d'<b>année</b> en haut à droite donne les totaux de l'année en bas du tableau.</p></div>
         </div>
         <div class="col text">
             <ul class="steps">
-                <li><b>Une ligne par service</b> : date, après-midi ou soir, <b>enveloppe</b>, <b>ouvert par</b> et <b>clôturé par</b> (ils peuvent être différents : relais en cours de service), <b>fond de caisse</b> compté à l'ouverture et à la clôture (en orange s'il n'est pas de 200 €), nombre de tickets réglés (et annulés).</li>
+                <li><b>Une ligne par service</b> : date, après-midi ou soir, <b>enveloppe</b>, <b>ouvert par</b> et <b>clôturé par</b> (ils peuvent être différents : relais en cours de service), <b>fond de caisse</b> compté à l'ouverture et à la clôture (orange s'il diffère du fond réglé dans <b>Paramètres</b>), nombre de tickets réglés (et annulés).</li>
                 <li><b>Espèces attendues</b> : ce qui doit se trouver dans l'enveloppe. <b>Bancontact</b> : encaissé par SumUp, pourboires compris — le total du relevé SumUp.</li>
                 <li><i class="fas fa-list" style="color:#007bff"></i> (ou le numéro d'enveloppe) affiche les <b>tickets du service</b>, pour corriger un paiement (page 7).</li>
-                <li><i class="fas fa-print" style="color:#17a2b8"></i> ouvre le <b>récapitulatif</b> du service (le document glissé dans l'enveloppe), à réimprimer au besoin.</li>
+                <li><i class="fas fa-print" style="color:#17a2b8"></i> : <b>récapitulatif A4</b> (imprimante du club). Le <b>ticket 80 mm</b> de l'enveloppe est sur la page du service.</li>
                 <li><i class="fas fa-lock" style="color:#d39e00"></i> clôture un <b>service oublié</b> (barman parti sans clôturer). S'il reste des tickets ouverts, il faut d'abord les régler ou les annuler à la caisse.</li>
                 <li><i class="fas fa-trash" style="color:#dc3545"></i> efface un <b>service d'essai</b> (démonstration, test d'une tablette) avec ses tickets, son journal et les clients créés pour l'occasion. Seul le <b>dernier</b> service a ce bouton : recommencez pour en effacer plusieurs.</li>
             </ul>
-            <div class="note orange"><p>Le sélecteur d'<b>année</b> en haut à droite donne les totaux de l'année en bas du tableau.</p></div>
         </div>
     </div>
     <footer class="foot"><span>RBC Disonais · <b>Guide du comité — caisse du bar</b></span><span>6</span></footer>
@@ -174,14 +174,14 @@
 
 <!-- ============================ 5. CONTRÔLER UNE ENVELOPPE ============================ -->
 <section class="page">
-    <header class="head"><div class="num">7</div><div><h1>Contrôler une enveloppe</h1><p>Le récapitulatif A4, glissé dans l'enveloppe à la clôture</p></div><img src="img/ecusson.png" alt=""></header>
+    <header class="head"><div class="num">7</div><div><h1>Contrôler une enveloppe</h1><p>Le ticket récapitulatif, imprimé au bar et glissé dans l'enveloppe à la clôture</p></div><img src="img/ecusson.png" alt=""></header>
     <div class="body">
-        <div class="col" style="flex:0 0 112mm"><img class="small-shot" src="img-pas/p23_recapitulatif.jpg" alt="" style="height:118mm;object-fit:cover;object-position:top"></div>
+        <div class="col" style="flex:0 0 62mm"><img class="small-shot" src="img-pas/p23_recapitulatif_ticket.jpg" alt="" style="height:140mm;object-fit:cover;object-position:top"></div>
         <div class="col wide">
             <ul class="steps">
-                <li><b>Comptez</b> l'argent de l'enveloppe et comparez-le aux <b>espèces attendues</b> (cadre à droite du récapitulatif).</li>
-                <li>Vérifiez <b>Retraits tardifs</b> et <b>Annulations</b> (détail dans le journal, page 8), <b>Ouvert par</b>, <b>Clôturé par</b> (la personne à contacter en cas d'écart) et le <b>fond de caisse</b> compté à l'ouverture et à la clôture : affiché en orange s'il n'était pas de 200 €.</li>
-                <li>Notez le <b>montant trouvé</b>, l'<b>écart</b>, la date et votre signature dans le cadre « À remplir par le trésorier ».</li>
+                <li><b>Comptez</b> l'argent de l'enveloppe et comparez-le aux <b>espèces attendues</b> (grand cadre du ticket).</li>
+                <li>Vérifiez <b>Retraits tardifs</b> et <b>Annulations</b> (détail dans le journal, page 8), <b>Ouvert par</b>, <b>Clôturé par</b> (la personne à contacter en cas d'écart) et le <b>fond de caisse</b> compté à l'ouverture et à la clôture : suivi de <b>(≠)</b> s'il diffère du fond attendu.</li>
+                <li>Notez le <b>montant trouvé</b>, l'<b>écart</b> et la date dans le cadre <b>« À remplir »</b>, au bas du ticket.</li>
                 <li>Encodez l'enveloppe dans <b>Trésorerie › Enveloppes de caisse</b>, sous <b>le même nom</b> (E20-10-01) :
                     <ul class="dots" style="margin-top:1.5mm">
                         <li><b>Montant calculé</b> = <b>total encaissé</b> (espèces + Bancontact ; c'est le total des ventes, plus les éventuels <b>arrondis</b> d'un ticket partagé et <b>pourboires SumUp</b>) ;</li>
@@ -190,6 +190,7 @@
                     </ul>
                 </li>
             </ul>
+            <div class="note"><p><b>Une feuille A4 ?</b> Services &amp; enveloppes › <i class="fas fa-print" style="color:#17a2b8"></i> : le même récapitulatif sur une page, pour l'imprimante du club, avec un cadre « À remplir par le trésorier ».</p></div>
             <div class="note"><p><b>Un écart ?</b> La liste des tickets du récapitulatif donne chaque ticket, son heure, son client et son mode de paiement ; les tickets annulés y sont barrés. Le détail des consommations est dans l'historique du service, à la caisse.</p></div>
         </div>
     </div>

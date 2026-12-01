@@ -343,7 +343,7 @@
         <div class="two">
             <ul class="steps">
                 <li>Le chrono démarre avec <kbd>*</kbd> ou au premier point marqué <kbd>+</kbd>. Chaque point le relance à 40 secondes.</li>
-                <li>Après <kbd>Entrée</kbd>, il revient à 40 s <b>à l'arrêt</b> : lancez-le avec <kbd>*</kbd> quand l'adversaire est prêt.</li>
+                <li>Après <kbd>Entrée</kbd>, il revient à 40 s <b>à l'arrêt</b> : lancez-le avec <kbd>*</kbd> quand l'adversaire est prêt. <b>Amical</b> avec « Démarrage automatique après Entrée » : il repart tout seul.</li>
                 <li>Un seul bip, à <b>10 secondes</b> de la fin.</li>
             </ul>
             <ul class="steps" style="counter-reset: step 3">
@@ -368,6 +368,7 @@
             <div class="col">
                 <div class="note"><p><b>Reprise d'égalisation</b> — quand le joueur qui a commencé atteint ses points, l'adversaire joue encore une reprise (sauf option « reprises inégales »). S'il termine aussi, c'est un match nul.</p></div>
                 <div class="note green"><p><b>Fin de partie</b> — <kbd>Entrée</kbd> ramène à la page du billard. Rencontre officielle : la feuille de match est enregistrée automatiquement pour le DS, et <kbd>+</kbd> permet de la signer (page 11). Les parties amicales n'ont pas de feuille de match.</p></div>
+                <div class="note green"><p><b>Revanche (amical)</b> — <kbd>+</kbd> puis <kbd>Entrée</kbd> : mêmes joueurs, même mode de jeu, en repassant par « Qui commence ? ».</p></div>
             </div>
             <div class="col">
                 <div class="note orange"><p><b>Une erreur ?</b> — <kbd>−</kbd> retire un point ; à 0, il rouvre la reprise précédente. Ça fonctionne même après la fin de la partie. Pour une reprise plus ancienne : <kbd>⌫</kbd> › <b>Corriger une reprise</b> (page 10).</p></div>
@@ -610,7 +611,7 @@
                     <tr><td><b>Faute + quilles</b> : ex. quilles renversées avant la bille adverse (4 points de quilles + 2 de pénalité)</td><td><kbd>6</kbd> <kbd>+</kbd></td><td>6 points pour l'adversaire</td></tr>
                     <tr><td><b>Faute « quilles »</b> : la bille joueuse tombe dans les quilles après avoir touché la bille adverse (pas de pénalité de 2)</td><td><kbd>4</kbd> <kbd>+</kbd></td><td>seuls les points réalisés vont à l'adversaire</td></tr>
                     <tr><td><b>Coup de départ</b> qui marque (ex. 6 points)</td><td><kbd>6</kbd> <kbd>+</kbd></td><td>les points vont à l'adversaire</td></tr>
-                    <tr><td><b>Erreur de saisie</b></td><td><kbd>−</kbd></td><td>retire le dernier coup</td></tr>
+                    <tr><td><b>Erreur de saisie</b></td><td><kbd>−</kbd></td><td>retire le dernier coup ; <kbd>⌫</kbd> › « Corriger un coup » pour un plus ancien</td></tr>
                 </tbody>
             </table>
             <div class="note"><p><b>Valeur des points</b> — quille blanche 2 · quille rouge 4 · rouge seule 10 · carambolage (adverse puis rouge) 4 · « casin » 3 · pénalité 2. Total <b>tapé en une fois</b> : quilles + carambolage (+ 2 si faute).</p></div>
@@ -661,7 +662,7 @@
         <div class="two">
             <ul class="steps">
                 <li><b>Salade</b> — figure réussie : sa touche, <kbd>1</kbd> à <kbd>8</kbd>. Le joueur continue.</li>
-                <li><b>« Quick Pick »</b> — <kbd>+</kbd> si la figure affichée en rouge (« À jouer ») est réussie. Une nouvelle figure est tirée à chaque coup.</li>
+                <li><b>« Quick Pick »</b> — <kbd>+</kbd> si la figure affichée en rouge (« À jouer ») est réussie. Une nouvelle figure est tirée à chaque coup. Le 1er coup de la partie se joue depuis la position de départ : le tirage se fait alors entre Rouge, 2 Bandes et 3 Bandes (d'où l'intérêt de gagner le tirage à la bande).</li>
                 <li><b>Raté</b>, ou une autre figure que celle annoncée : <kbd>Entrée</kbd>, la main passe.</li>
                 <li><b>Erreur</b> : <kbd>−</kbd> annule le dernier coup.</li>
             </ul>

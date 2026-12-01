@@ -59,7 +59,8 @@ body { font-family: Arial, Helvetica, sans-serif; font-size: 9.5pt; color: #000;
 .env { background: #000; color: #fff; text-align: center; padding: 2.5mm 1mm 3mm; margin: 2.5mm 0 1.5mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .env .t { font-size: 7.5pt; letter-spacing: .6pt; text-transform: uppercase; }
 .env .code { font-size: 25pt; font-weight: bold; letter-spacing: .5pt; margin-top: .5mm; }
-.when { text-align: center; font-size: 8.8pt; white-space: nowrap; }
+.when { text-align: center; font-size: 8.8pt; }
+.when span { white-space: nowrap; }
 table { width: 100%; border-collapse: collapse; }
 td { padding: .7mm 0; vertical-align: top; }
 .r { text-align: right; white-space: nowrap; padding-left: 2mm; }
@@ -111,7 +112,8 @@ td { padding: .7mm 0; vertical-align: top; }
         <div class="t">Récapitulatif du service · enveloppe</div>
         <div class="code"><?= esc($service->envelope_code) ?></div>
     </div>
-    <div class="when"><?= esc($date) ?> · <b><?= BarServiceModel::periodLabel($service->period) ?></b></div>
+    <?php // Un mercredi après-midi ne tient pas sur 72 mm : la période passe alors à la ligne, d'un bloc ?>
+    <div class="when"><span><?= esc($date) ?> ·</span> <span><b><?= BarServiceModel::periodLabel($service->period) ?></b></span></div>
     <div class="rule"></div>
 
     <table class="kv">

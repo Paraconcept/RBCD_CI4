@@ -31,4 +31,8 @@ grep -q "database.default.database = $COPY" "$ENV" || { echo "Impossible de poin
 node caisse/pas-a-pas-shots.cjs
 
 # Captures réduites à 1600 px : assez pour l’impression A4, et un PDF léger
-for f in caisse/img-pas/*.jpg; do sips -Z 1600 -s formatOptions 82 "$f" >/dev/null; done
+# (sauf le ticket 80 mm, long et étroit : réduit à 1600 px de haut, il deviendrait illisible)
+for f in caisse/img-pas/*.jpg; do
+  case "$f" in *recapitulatif_ticket.jpg) continue ;; esac
+  sips -Z 1600 -s formatOptions 82 "$f" >/dev/null
+done

@@ -230,6 +230,12 @@ const W = 1194, H = 834;
     await tap('#mYes');
     await wait(800);
 
+    // Ticket du client sur l'imprimante thermique du bar : bouton des tickets déjà payés
+    if (!(await p.$eval('#cards', e => e.offsetParent !== null).catch(() => false))) { await tap('#btnList'); await wait(700); }
+    await p.evaluate(() => [...document.querySelectorAll('#cards .card.paid')].find(c => c.textContent.includes('EQUIPE DISON 1')).scrollIntoView({ block: 'center' }));
+    await wait(400);
+    await shot('p14g_imprimer_ticket', [() => [...document.querySelectorAll('#cards .card.paid')].find(c => c.textContent.includes('EQUIPE DISON 1')).querySelector('[data-print]')]);
+
     // Annuler un ticket (sans le faire)
     await p.evaluate(() => [...document.querySelectorAll('#cards .card')].find(c => c.textContent.includes('LAMBERT SOPHIE')).querySelector('[data-open]').click());
     await wait(500);
@@ -264,18 +270,8 @@ const W = 1194, H = 834;
     await shot('p21_cloture_confirmer', ['#mYes']);
     await tap('#mYes');
     await wait(900);
-    await shot('p22_cloture_faite', ['#btnRecap', '#btnCloseBack']);
+    await shot('p22_cloture_faite', ['#btnRecap']);
     const serviceId = +sql('select max(id) from bar_services');
-
-    // Récapitulatif imprimé
-    await p.setViewport({ width: 1100, height: 1400, deviceScaleFactor: 2 });
-    await p.goto(`${BASE}/caisse/service/${serviceId}/recapitulatif`, { waitUntil: 'networkidle0' });
-    await p.evaluate((pairs) => {
-      pairs.forEach(([real, fake]) => { document.body.innerHTML = document.body.innerHTML.split(real).join(fake); });
-      document.body.innerHTML = document.body.innerHTML.replace(/\b\d\d:(\d\d)\b/g, (m, mm) => '15:' + mm);
-    }, NAME_PAIRS);
-    await (await p.$('.sheet')).screenshot({ path: `${out}/p23_recapitulatif.jpg`, type: 'jpeg', quality: 88 });
-    console.log('p23_recapitulatif');
 
     // Ticket récapitulatif 80 mm (imprimante thermique du bar) : exemple en PDF, à la hauteur exacte du ticket
     await p.setViewport({ width: 600, height: 1000, deviceScaleFactor: 2 });
@@ -286,6 +282,9 @@ const W = 1194, H = 834;
       window.dispatchEvent(new Event('beforeprint'));
     }, NAME_PAIRS);
     await p.emulateMediaType('print');
+    // Image du ticket pour les guides (page « La feuille de l'enveloppe », contrôle d'une enveloppe)
+    await (await p.$('#ticket')).screenshot({ path: `${out}/p23_recapitulatif_ticket.jpg`, type: 'jpeg', quality: 90 });
+    console.log('p23_recapitulatif_ticket');
     await p.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
     fs.mkdirSync(path.resolve(__dirname, '../build'), { recursive: true });
     await p.pdf({ path: path.resolve(__dirname, '../build/Recapitulatif_ticket_80mm_exemple.pdf'), preferCSSPageSize: true, printBackground: true });
