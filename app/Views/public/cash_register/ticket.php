@@ -102,6 +102,18 @@ td { padding: .6mm 0; vertical-align: top; }
     };
     window.addEventListener('beforeprint', fit);
     window.addEventListener('load', () => { fit(); <?= empty($noAutoPrint) ? 'setTimeout(() => window.print(), 300);' : '' ?> });
+<?php if (empty($noAutoPrint)): ?>
+    // Retour direct à la caisse après l'impression. Sur Android, la fenêtre d'impression masque la page :
+    // on attend qu'elle redevienne visible pour ne pas interrompre l'envoi du ticket à l'imprimante.
+    let leaving = false;
+    const back = () => {
+        if (leaving) return;
+        if (document.visibilityState !== 'visible') { document.addEventListener('visibilitychange', back, { once: true }); return; }
+        leaving = true;
+        location.href = document.querySelector('.toolbar .back').href;
+    };
+    window.addEventListener('afterprint', () => setTimeout(back, 1000));
+<?php endif; ?>
 })();
 </script>
 </body>
