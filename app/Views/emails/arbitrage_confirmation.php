@@ -28,7 +28,12 @@
 
       <p>Bonjour <strong><?= esc($member->first_name . ' ' . $member->last_name) ?></strong>,</p>
 
-      <p>Ton inscription comme <strong>arbitre</strong> a bien été enregistrée pour la rencontre suivante :</p>
+      <?php $designated = $designated ?? false; ?>
+      <?php if ($designated): ?>
+        <p>Ton DS t'a désigné comme <strong>arbitre</strong> pour la rencontre suivante :</p>
+      <?php else: ?>
+        <p>Ton inscription comme <strong>arbitre</strong> a bien été enregistrée pour la rencontre suivante :</p>
+      <?php endif; ?>
 
       <?php
         $jours   = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
@@ -56,7 +61,12 @@
         <?php endif; ?>
       </div>
 
-      <p>Pour annuler ton inscription, merci de prendre contact avec ton DS :<br>
+      <?php if ($designated): ?>
+        <p>Merci de confirmer ta présence en te connectant au tableau du site :</p>
+        <p style="text-align:center"><a class="btn" href="<?= esc($boardUrl) ?>">Confirmer sur le tableau</a></p>
+      <?php endif; ?>
+
+      <p>En cas d'empêchement, merci de prendre contact avec ton DS :<br>
         📧 <a href="mailto:ds@rbcd.be">ds@rbcd.be</a> &nbsp;|&nbsp; 📞 0499&nbsp;/&nbsp;26&nbsp;73&nbsp;82
       </p>
 

@@ -28,7 +28,11 @@
 
       <p>Bonjour <strong><?= esc($member->first_name . ' ' . $member->last_name) ?></strong>,</p>
 
-      <p>Ton inscription pour la <strong>permanence au bar</strong> a bien été enregistrée :</p>
+      <?php if ($designated ?? false): ?>
+        <p>Ton DS t'a inscrit pour la <strong>permanence au bar</strong> :</p>
+      <?php else: ?>
+        <p>Ton inscription pour la <strong>permanence au bar</strong> a bien été enregistrée :</p>
+      <?php endif; ?>
 
       <?php
         $jours   = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
@@ -42,7 +46,7 @@
         <p><strong>Période :</strong> <?= $period === 'am' ? 'Après-midi' : 'Soirée' ?></p>
       </div>
 
-      <p>Pour annuler ton inscription, merci de prendre contact avec ton DS :<br>
+      <p>En cas d'empêchement, merci de prendre contact avec ton DS :<br>
         📧 <a href="mailto:ds@rbcd.be">ds@rbcd.be</a> &nbsp;|&nbsp; 📞 0499&nbsp;/&nbsp;26&nbsp;73&nbsp;82
       </p>
 

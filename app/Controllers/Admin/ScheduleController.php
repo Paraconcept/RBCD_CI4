@@ -260,6 +260,16 @@ class ScheduleController extends BaseController
             ->where('sa.id', $arbId)
             ->get()->getRowObject();
 
+        $encounter = $this->encounters->find($encounterId);
+        if ($encounter) {
+            $dt = new \DateTime($encounter->match_date);
+            $this->sendDesignationMail($memberId, 'Désignation comme arbitre', 'emails/arbitrage_confirmation', [
+                'encounter' => $encounter,
+                'round'     => $round,
+                'boardUrl'  => base_url('tableau/' . (int) $dt->format('W') . '/' . (int) $dt->format('o')),
+            ]);
+        }
+
         return $this->response->setJSON([
             'success'     => true,
             'arb_id'      => $arbId,
@@ -268,6 +278,20 @@ class ScheduleController extends BaseController
             'type'        => 'designated',
             'confirmed'   => 0,
         ]);
+    }
+
+    private function sendDesignationMail(int $memberId, string $subject, string $view, array $data): void
+    {
+        $member = (new MemberModel())->find($memberId);
+        if (!$member || !$member->email) {
+            return;
+        }
+
+        $emailLib = \Config\Services::email();
+        $emailLib->setTo($member->email);
+        $emailLib->setSubject('RBC Disonais — ' . $subject);
+        $emailLib->setMessage(view($view, ['member' => $member, 'designated' => true] + $data));
+        $emailLib->send();
     }
 
     public function removeReferee(int $encounterId)
@@ -320,6 +344,13 @@ class ScheduleController extends BaseController
             ->where('sm.id', $id)
             ->get()->getRowObject();
 
+        $encounter = $this->encounters->find($encounterId);
+        if ($encounter) {
+            $this->sendDesignationMail($memberId, 'Désignation comme marqueur', 'emails/marqueur_confirmation', [
+                'encounter' => $encounter,
+            ]);
+        }
+
         return $this->response->setJSON([
             'success' => true,
             'mrq_id'  => $id,
@@ -368,6 +399,11 @@ class ScheduleController extends BaseController
         $member = \Config\Database::connect()
             ->table('members')->select('last_name, first_name')
             ->where('id', $memberId)->get()->getRowObject();
+
+        $this->sendDesignationMail($memberId, 'Permanence au bar', 'emails/bar_confirmation', [
+            'date'   => $date,
+            'period' => $period,
+        ]);
 
         return $this->response->setJSON([
             'success' => true,
