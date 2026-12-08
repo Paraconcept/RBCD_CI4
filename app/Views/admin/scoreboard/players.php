@@ -9,13 +9,14 @@
     <p class="text-muted">
       Ces joueurs sont ajoutés automatiquement lors de l'encodage d'une rencontre et proposés ensuite
       en auto-complétion. Les membres du club n'apparaissent pas ici : ils viennent de la fiche membre.
+      L'adresse e-mail sert à leur envoyer leurs feuilles de match et la feuille récapitulative des poules 5 quilles.
     </p>
     <?php if (!$players): ?>
       <p class="text-muted text-center mb-0">Aucun joueur externe encodé pour l'instant.</p>
     <?php else: ?>
     <table class="table table-sm table-bordered table-hover" id="playersTable">
       <thead class="thead-rbcd">
-        <tr><th>Nom</th><th>Prénom</th><th>Club</th><th width="110">Code club</th><th width="120">Licence</th><th width="110" class="text-right">Actions</th></tr>
+        <tr><th>Nom</th><th>Prénom</th><th>Club</th><th width="110">Code club</th><th width="120">Licence</th><th>E-mail</th><th width="110" class="text-right">Actions</th></tr>
       </thead>
       <tbody>
         <?php foreach ($players as $p): ?>
@@ -28,6 +29,7 @@
           <td data-order="<?= esc($p->club) ?>"><input type="text" name="club" form="pl<?= $p->id ?>" class="form-control form-control-sm" style="text-transform:uppercase" value="<?= esc($p->club) ?>"></td>
           <td data-order="<?= esc($p->club_code ?? '') ?>"><input type="text" name="club_code" form="pl<?= $p->id ?>" class="form-control form-control-sm" maxlength="10" style="text-transform:uppercase" placeholder="LLL 30" value="<?= esc($p->club_code ?? '') ?>"></td>
           <td data-order="<?= esc($p->license ?? '') ?>"><input type="text" name="license" form="pl<?= $p->id ?>" class="form-control form-control-sm" maxlength="25" value="<?= esc($p->license ?? '') ?>"></td>
+          <td data-order="<?= esc($p->email ?? '') ?>"><input type="email" name="email" form="pl<?= $p->id ?>" class="form-control form-control-sm" maxlength="150" value="<?= esc($p->email ?? '') ?>"></td>
           <td class="text-right text-nowrap align-middle">
             <button form="pl<?= $p->id ?>" class="btn btn-xs btn-warning" title="Enregistrer"><i class="fas fa-save"></i></button>
             <form method="post" action="<?= base_url('admin/scoreboard/players/' . $p->id . '/delete') ?>" class="d-inline"
@@ -47,6 +49,6 @@
 <?= $this->endSection() ?>
 <?= $this->section('scripts') ?>
 <script>
-$(function () { $('#playersTable').DataTable({ pageLength: 25, columnDefs: [{ orderable: false, targets: 3 }] }); });
+$(function () { $('#playersTable').DataTable({ pageLength: 25, columnDefs: [{ orderable: false, targets: 6 }] }); });
 </script>
 <?= $this->endSection() ?>

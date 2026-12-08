@@ -77,13 +77,18 @@ class ScoreboardSetupController extends BaseController
         $club  = mb_strtoupper(trim((string) $this->request->getPost('club')), 'UTF-8');
         $code  = mb_substr(mb_strtoupper(trim((string) $this->request->getPost('club_code')), 'UTF-8'), 0, 10);
         $lic   = mb_substr(trim((string) $this->request->getPost('license')), 0, 25);
+        $email = mb_strtolower(trim((string) $this->request->getPost('email')), 'UTF-8');
         if ($last === '' || $first === '') {
             return redirect()->back()->with('error', 'Nom et prénom obligatoires.');
+        }
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return redirect()->back()->with('error', "L'adresse e-mail est invalide.");
         }
 
         try {
             (new ScoreboardPlayerModel())->update($id, ['last_name' => $last, 'first_name' => $first, 'club' => $club !== '' ? $club : null,
-                                                        'club_code' => $code !== '' ? $code : null, 'license' => $lic !== '' ? $lic : null]);
+                                                        'club_code' => $code !== '' ? $code : null, 'license' => $lic !== '' ? $lic : null,
+                                                        'email' => $email !== '' ? mb_substr($email, 0, 150) : null]);
         } catch (\Throwable $e) {
             return redirect()->back()->with('error', 'Ce joueur existe déjà.');
         }
