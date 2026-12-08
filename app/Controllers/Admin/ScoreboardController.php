@@ -55,6 +55,8 @@ class ScoreboardController extends BaseController
         return view('admin/scoreboard/index', [
             'pager'     => $this->model->pager,
             'title'     => 'Marquoir — Rencontres',
+            // Onglet affiché (lien ?tab=termines) : la pagination de chaque liste garde l'onglet dans l'adresse
+            'tab'       => $this->request->getGet('tab') === 'termines' ? 'finished' : 'upcoming',
             'upcoming'  => $upcoming,
             'finished'  => $finished,
             'purgeable' => $this->model->purgeable(),
@@ -69,7 +71,7 @@ class ScoreboardController extends BaseController
         if ($p['finals'])     $parts[] = count($p['finals']) . ' finale(s)';
         if ($p['pools'])      $parts[] = count($p['pools']) . ' poule(s) 5 quilles';
 
-        return redirect()->to(base_url('admin/scoreboard'))->with('success', 'Nettoyage terminé, effacé : ' . implode(', ', $parts) . '.');
+        return redirect()->to(base_url('admin/scoreboard?tab=termines'))->with('success', 'Nettoyage terminé, effacé : ' . implode(', ', $parts) . '.');
     }
 
     public function create(): string
@@ -224,7 +226,10 @@ class ScoreboardController extends BaseController
         }
         $this->model->delete($match->id);
 
-        return redirect()->to(base_url('admin/scoreboard'))->with('success', 'Rencontre supprimée.');
+        // Retour sur l'onglet où se trouvait la rencontre
+        $url = $match->status === 'finished' && $match->type === 'official' ? 'admin/scoreboard?tab=termines' : 'admin/scoreboard';
+
+        return redirect()->to(base_url($url))->with('success', 'Rencontre supprimée.');
     }
 
     public function reset(int $id)

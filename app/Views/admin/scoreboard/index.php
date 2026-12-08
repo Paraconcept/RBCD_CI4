@@ -76,14 +76,31 @@ $rows = static function (array $list) use ($statusBadge): void { ?>
     </table>
 <?php }; ?>
 
-<div class="card card-outline card-primary" id="list-upcoming">
-  <div class="card-header d-flex align-items-center">
-    <h3 class="card-title"><i class="fas fa-calendar-check mr-2"></i>Rencontres prévues et en cours</h3>
-    <div class="ml-auto">
-      <a href="<?= base_url('marquoir') ?>" target="_blank" class="btn btn-default btn-sm mr-2"><i class="fas fa-tv mr-1"></i>Ouvrir le marquoir</a>
-      <a href="<?= base_url('admin/scoreboard/create') ?>" class="btn btn-primary btn-sm"><i class="fas fa-plus mr-1"></i>Nouvelle rencontre</a>
-    </div>
+<?php
+$tabs = [
+    'upcoming' => ['Rencontres prévues et en cours', 'fa-calendar-check', base_url('admin/scoreboard'), $pager->getTotal('upcoming')],
+    'finished' => ['Rencontres officielles terminées', 'fa-flag-checkered', base_url('admin/scoreboard?tab=termines'), $pager->getTotal('finished')],
+];
+?>
+<div class="d-flex justify-content-end mb-3">
+  <a href="<?= base_url('marquoir') ?>" target="_blank" class="btn btn-default btn-sm mr-2"><i class="fas fa-tv mr-1"></i>Ouvrir le marquoir</a>
+  <a href="<?= base_url('admin/scoreboard/create') ?>" class="btn btn-primary btn-sm"><i class="fas fa-plus mr-1"></i>Nouvelle rencontre</a>
+</div>
+
+<div class="card card-primary card-outline card-outline-tabs">
+  <div class="card-header p-0 border-bottom-0">
+    <ul class="nav nav-tabs">
+      <?php foreach ($tabs as $key => [$label, $icon, $url, $count]): ?>
+      <li class="nav-item">
+        <a class="nav-link<?= $tab === $key ? ' active' : '' ?>" href="<?= $url ?>">
+          <i class="fas <?= $icon ?> mr-2"></i><?= $label ?> <span class="badge badge-<?= $tab === $key ? 'primary' : 'secondary' ?> ml-1"><?= $count ?></span>
+        </a>
+      </li>
+      <?php endforeach; ?>
+    </ul>
   </div>
+
+  <?php if ($tab === 'upcoming'): ?>
   <div class="card-body">
     <?php if (!$upcoming): ?>
       <p class="text-muted text-center mb-0">Aucune rencontre prévue.</p>
@@ -92,12 +109,7 @@ $rows = static function (array $list) use ($statusBadge): void { ?>
       <div class="d-flex justify-content-end mt-3"><?= $pager->links('upcoming', 'admin_pager') ?></div>
     <?php endif; ?>
   </div>
-</div>
-
-<div class="card card-outline card-primary" id="list-finished">
-  <div class="card-header">
-    <h3 class="card-title"><i class="fas fa-flag-checkered mr-2"></i>Parties officielles terminées <small class="text-muted">(<?= $pager->getTotal('finished') ?>)</small></h3>
-  </div>
+  <?php else: ?>
   <div class="card-body">
     <?php if (!$finished): ?>
       <p class="text-muted text-center mb-0">Aucune partie officielle terminée.</p>
@@ -127,6 +139,7 @@ $rows = static function (array $list) use ($statusBadge): void { ?>
       <button class="btn btn-danger btn-sm text-nowrap" <?= $nb ? '' : 'disabled' ?>><i class="fas fa-broom mr-1"></i>Nettoyer les rencontres<?= $purgeable['official'] ? ' (' . $purgeable['official'] . ')' : '' ?></button>
     </form>
   </div>
+  <?php endif; ?>
 </div>
 
 <?= $this->endSection() ?>

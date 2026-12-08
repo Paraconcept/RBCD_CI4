@@ -89,6 +89,14 @@ a:hover { color: var(--rbcd-primary-dark); }
 .card-primary > .card-header .card-title {
     color: #212529 !important;
 }
+/* Carte à onglets : seul l'onglet actif porte la bordure rouge (pas le haut de la carte) */
+.card-primary.card-outline.card-outline-tabs {
+    border-top: 0 !important;
+}
+.card-primary.card-outline-tabs > .card-header a.active,
+.card-primary.card-outline-tabs > .card-header a.active:hover {
+    border-top: 3px solid var(--rbcd-primary);
+}
 
 /* ----------------------------------------------------------------
    BADGES
