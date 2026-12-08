@@ -2,7 +2,8 @@
 /*
  * Quilles dessinées en SVG (fond transparent).
  * $variant = 'icon'  : 3 quilles d'une seule couleur (currentColor), à la taille d'une icône
- * $variant = 'color' : les 5 quilles du jeu, 4 blanches et la rouge au centre (écran TV)
+ * $variant = 'color' : les 5 quilles du jeu, 4 blanches et la rouge au centre (écran TV), unies : sans bandes,
+ *                     pour ne pas ressembler à des quilles de bowling
  * $uid : préfixe des identifiants SVG, unique dans la page
  */
 $variant ??= 'icon';
@@ -16,7 +17,6 @@ $pins = $variant === 'color'
 $viewBox = $variant === 'color' ? '0 0 200 110' : '0 0 100 104';
 $floor   = $variant === 'color' ? 106 : 100;
 $fills   = ['w' => "url(#{$uid}-white)", 'r' => "url(#{$uid}-red)", 'c' => 'currentColor'];
-$bands   = ['w' => '#b8343c', 'r' => '#fff', 'c' => 'var(--sb-panel, #16213d)'];
 $stroke  = $variant === 'color' ? 'rgba(0,0,0,.55)' : 'var(--sb-panel, #16213d)';
 ?>
 <svg class="<?= esc($class) ?>" viewBox="<?= $viewBox ?>" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="5 quilles" preserveAspectRatio="xMidYMid meet">
@@ -34,11 +34,12 @@ $stroke  = $variant === 'color' ? 'rgba(0,0,0,.55)' : 'var(--sb-panel, #16213d)'
     <?php foreach ($pins as [$cx, $s, $c]): ?>
     <g transform="translate(<?= round($cx - 20 * $s, 2) ?> <?= round($floor - 98 * $s, 2) ?>) scale(<?= $s ?>)">
         <path d="<?= $pin ?>" fill="<?= $fills[$c] ?>" stroke="<?= $stroke ?>" stroke-width="<?= $variant === 'color' ? 1.5 : 2.5 ?>" stroke-linejoin="round" paint-order="stroke"/>
-        <g clip-path="url(#<?= $uid ?>-clip)" fill="<?= $bands[$c] ?>">
+        <?php if ($variant !== 'color'): ?>
+        <g clip-path="url(#<?= $uid ?>-clip)" fill="var(--sb-panel, #16213d)">
             <rect x="0" y="28" width="40" height="3.2"/>
             <rect x="0" y="34" width="40" height="3.2"/>
         </g>
-        <?php if ($variant === 'color'): ?>
+        <?php else: ?>
         <path d="M12.5 10C12.8 6.5 15 5 17 5" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/>
         <path d="M11 52C10.5 62 11.5 74 14 84" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/>
         <?php endif; ?>
