@@ -692,7 +692,8 @@ class ScoreboardController extends BaseController
                 SkittlesPoolMailer::deliver($pool);
                 $pool = (new ScoreboardSkittlesPoolModel())->find((int) $pool->id);
             }
-            $recap = SkittlesPoolMailer::progress($pool) + ['code' => '— ' . $pool->name, 'detail' => 'Au responsable régional 5 quilles et au DS du club.'];
+            $recap = SkittlesPoolMailer::progress($pool) + ['code' => '— ' . $pool->name, 'detail' => 'Au responsable régional 5 quilles et au DS du club'
+                . (SkittlesPoolMailer::playerEmails($pool) ? ', ainsi qu\'aux joueurs cochés.' : '.')];
         }
 
         return $this->response->setJSON([

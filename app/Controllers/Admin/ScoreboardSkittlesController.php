@@ -242,6 +242,19 @@ class ScoreboardSkittlesController extends BaseController
             }
         }
 
+        // Adresse et envoi aux joueurs : modifiables même après le début de la poule
+        foreach (P::SLOTS as $slot => $letter) {
+            $k       = P::key($slot);
+            $address = mb_strtolower(trim((string) ($post[$k . '_email'] ?? '')));
+            $data['send_to_' . $k] = !empty($post['send_to_' . $k]) ? 1 : 0;
+            $data[$k . '_email']   = $address !== '' ? mb_substr($address, 0, 150) : null;
+            if ($address !== '' && !filter_var($address, FILTER_VALIDATE_EMAIL)) {
+                $errors[] = "L'adresse e-mail du joueur {$letter} est invalide.";
+            } elseif ($address === '' && $data['send_to_' . $k]) {
+                $errors[] = "Envoi coché pour le joueur {$letter} : encodez son adresse e-mail ou décochez l'envoi.";
+            }
+        }
+
         if ($locked) {
             return [$data, $errors];
         }
@@ -292,7 +305,7 @@ class ScoreboardSkittlesController extends BaseController
             if (($data[$k . '_member_id'] ?? null) === null && isset($data[$k . '_last_name'])) {
                 ScoreboardMatchModel::rememberExternalPlayers([
                     'p1_member_id' => null, 'p1_last_name' => $data[$k . '_last_name'], 'p1_first_name' => $data[$k . '_first_name'],
-                    'p1_club' => $data[$k . '_club'], 'p1_license' => $data[$k . '_license'], 'p2_member_id' => 0,
+                    'p1_club' => $data[$k . '_club'], 'p1_license' => $data[$k . '_license'], 'p1_email' => $data[$k . '_email'] ?? null, 'p2_member_id' => 0,
                 ]);
             }
         }

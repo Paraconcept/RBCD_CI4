@@ -105,7 +105,7 @@ $check  = static fn (string $f, $default = 1): string => old($f, $pool->$f ?? ($
     <div class="card-body p-0">
       <table class="table table-sm mb-0">
         <thead class="thead-rbcd">
-          <tr><th width="60" class="text-center">Joueur</th><th>Nom</th><th>Prénom</th><th>Club</th><th width="140">N° licence</th></tr>
+          <tr><th width="60" class="text-center">Joueur</th><th>Nom</th><th>Prénom</th><th>Club</th><th width="140">N° licence</th><th width="330">E-mail · feuille récapitulative</th></tr>
         </thead>
         <tbody>
         <?php foreach (P::SLOTS as $slot => $letter): $k = P::key($slot); $pv = static fn (string $n) => $val($k . '_' . $n); ?>
@@ -120,6 +120,24 @@ $check  = static fn (string $f, $default = 1): string => old($f, $pool->$f ?? ($
             <td><input type="text" name="<?= $k ?>_first_name" class="form-control form-control-sm" required <?= $locked ?> value="<?= esc($pv('first_name')) ?>"></td>
             <td><input type="text" name="<?= $k ?>_club" class="form-control form-control-sm" style="text-transform:uppercase" <?= $locked ?> value="<?= esc($pv('club')) ?>"></td>
             <td><input type="text" name="<?= $k ?>_license" class="form-control form-control-sm" maxlength="25" <?= $locked ?> value="<?= esc($pv('license')) ?>"></td>
+            <td>
+              <div class="input-group input-group-sm">
+                <div class="input-group-prepend">
+                  <div class="input-group-text" title="Envoyer la feuille récapitulative à ce joueur">
+                    <div class="custom-control custom-checkbox">
+                      <input type="checkbox" class="custom-control-input" name="send_to_<?= $k ?>" id="send_to_<?= $k ?>" value="1" <?= $check('send_to_' . $k, 0) ?>>
+                      <label class="custom-control-label small" for="send_to_<?= $k ?>">Envoyer</label>
+                    </div>
+                  </div>
+                </div>
+                <input type="email" name="<?= $k ?>_email" id="<?= $k ?>_email" class="form-control" maxlength="150"
+                       placeholder="adresse e-mail" value="<?= esc($pv('email')) ?>">
+                <div class="input-group-append">
+                  <button type="button" class="btn btn-outline-secondary" data-sb-email-lookup="<?= $k ?>" title="Rechercher l'adresse (joueur déjà encodé, site de la FRBB)"><i class="fas fa-search"></i></button>
+                </div>
+              </div>
+              <small class="text-muted" data-sb-email-source="<?= $k ?>"></small>
+            </td>
           </tr>
         <?php endforeach; ?>
         </tbody>
@@ -127,7 +145,9 @@ $check  = static fn (string $f, $default = 1): string => old($f, $pool->$f ?? ($
     </div>
     <div class="card-footer text-muted small">
       <i class="fas fa-info-circle mr-1"></i>Ordre officiel des matchs : 1 = B contre C, 2 = C contre A, 3 = A contre B.
-      Les noms sont repris dans le récapitulatif au bas de la feuille, toujours dans l'ordre A, B, C (pas de classement).
+      Les noms sont repris dans le récapitulatif au bas de la feuille, toujours dans l'ordre A, B, C (pas de classement).<br>
+      <i class="fas fa-envelope mr-1"></i>L'adresse se remplit dès qu'on choisit le joueur ou encode sa licence (joueur déjà encodé, ou site de la fédération).
+      Les joueurs cochés reçoivent la feuille récapitulative en copie cachée, en même temps que les destinataires ci-dessous.
     </div>
   </div>
 
@@ -174,6 +194,48 @@ $check  = static fn (string $f, $default = 1): string => old($f, $pool->$f ?? ($
 document.querySelectorAll('input[name="billiard"]').forEach((r) => r.addEventListener('change', () => {
     document.getElementById('set_points').value = r.dataset.points;
 }));
+</script>
+<script>
+(function () {
+  // Adresse e-mail des joueurs : recherchée quand le joueur ou sa licence change, sans écraser une adresse tapée à la main
+  const url = <?= json_encode(base_url('admin/scoreboard/players/email')) ?>;
+  ['a', 'b', 'c'].forEach(function (k) {
+    const form = document.getElementById(k + '_email').form;
+    const f = (n) => form.querySelector('[name="' + k + '_' + n + '"]');
+    const email = f('email'), box = document.getElementById('send_to_' + k);
+    const source = document.querySelector('[data-sb-email-source="' + k + '"]');
+    const plain = (v) => (v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
+    const keyOf = () => [f('member_id').value, f('license').value.trim(), f('last_name').value.trim().toUpperCase(), f('first_name').value.trim()].join('|');
+    let typed = email.value !== '', seq = 0, lastKey = keyOf();
+    const lookup = function (force) {
+      const key = keyOf();
+      if (!force && (typed || key === lastKey)) return;
+      lastKey = key;
+      if (!f('license').value.trim() && !f('member_id').value && !(f('last_name').value.trim() && f('first_name').value.trim())) return;
+      const n = ++seq;
+      source.classList.remove('text-danger');
+      source.textContent = 'recherche…';
+      const q = new URLSearchParams({ license: f('license').value.trim(), member_id: f('member_id').value, last_name: f('last_name').value.trim(), first_name: f('first_name').value.trim() });
+      fetch(url + '?' + q, { headers: { 'X-Requested-With': 'XMLHttpRequest' } }).then((r) => r.json()).then(function (d) {
+        if (n !== seq) return;
+        // Licence d'un autre joueur à la fédération : son adresse n'est pas reprise
+        if (d.fed_last && f('last_name').value.trim() && plain(d.fed_last) !== plain(f('last_name').value)) {
+          if (d.source === 'frbb' && (force || !typed)) email.value = '';
+          source.textContent = 'Attention : la licence ' + f('license').value.trim() + ' est celle de ' + d.fed_name + ' à la fédération';
+          source.classList.add('text-danger');
+          return;
+        }
+        if (d.email) { email.value = d.email; typed = false; box.checked = true; source.textContent = 'Trouvée : ' + d.label; }
+        else { if (force || !typed) { email.value = ''; box.checked = false; } source.textContent = 'Aucune adresse trouvée, à encoder à la main'; }
+      }).catch(function () { if (n === seq) source.textContent = ''; });
+    };
+    email.addEventListener('input', function () { typed = email.value.trim() !== ''; source.textContent = ''; box.checked = typed; });
+    f('license').addEventListener('change', () => { typed = false; lookup(false); });
+    f('first_name').addEventListener('change', () => { typed = false; lookup(false); });
+    f('last_name').addEventListener('sb:player', () => setTimeout(function () { typed = false; lookup(false); }, 0));
+    document.querySelector('[data-sb-email-lookup="' + k + '"]').addEventListener('click', () => lookup(true));
+  });
+})();
 </script>
 <script src="<?= base_url('assets/scoreboard/scoreboard-forms.js') . '?v=' . @filemtime(FCPATH . 'assets/scoreboard/scoreboard-forms.js') ?>"></script>
 <?= $this->endSection() ?>

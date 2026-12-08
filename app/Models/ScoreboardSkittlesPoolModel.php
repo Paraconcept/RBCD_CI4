@@ -39,9 +39,9 @@ class ScoreboardSkittlesPoolModel extends Model
 
     protected $allowedFields = [
         'name', 'scheduled_at', 'table_id', 'billiard', 'set_points',
-        'a_member_id', 'a_last_name', 'a_first_name', 'a_club', 'a_license',
-        'b_member_id', 'b_last_name', 'b_first_name', 'b_club', 'b_license',
-        'c_member_id', 'c_last_name', 'c_first_name', 'c_club', 'c_license',
+        'a_member_id', 'a_last_name', 'a_first_name', 'a_club', 'a_license', 'a_email', 'send_to_a',
+        'b_member_id', 'b_last_name', 'b_first_name', 'b_club', 'b_license', 'b_email', 'send_to_b',
+        'c_member_id', 'c_last_name', 'c_first_name', 'c_club', 'c_license', 'c_email', 'send_to_c',
         'comment', 'signature_required', 'send_to_regional', 'regional_email', 'send_to_club_ds', 'club_ds_email',
         'sent_at', 'sent_to', 'send_error', 'created_by',
     ];

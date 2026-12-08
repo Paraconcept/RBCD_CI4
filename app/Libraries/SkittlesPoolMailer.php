@@ -8,7 +8,7 @@ use App\Models\ScoreboardSkittlesSignatureModel;
 
 /**
  * Envoi de la feuille récapitulative d'une Soirée Poule 5 Quilles (seule feuille envoyée : pas de feuille de match)
- * au responsable régional du 5 quilles et au DS du club.
+ * au responsable régional du 5 quilles, au DS du club et aux joueurs cochés (en copie cachée).
  *
  * Automatique dès que les trois matchs sont terminés et la feuille signée par les trois joueurs (si demandé) ;
  * sans signature, elle part MatchResultMailer::AUTO_DELAY minutes après la fin du dernier match.
@@ -21,11 +21,26 @@ class SkittlesPoolMailer
         $emails = [
             $pool->send_to_regional ? ($pool->regional_email ?: ScoreboardSkittlesPoolModel::regional()['email']) : null,
             $pool->send_to_club_ds ? ($pool->club_ds_email ?: ScoreboardMatchModel::CLUB_DS_EMAIL) : null,
+            ...self::playerEmails($pool),
         ];
         $emails = array_filter(array_map(static fn ($e) => strtolower(trim((string) $e)), $emails),
             static fn ($e) => filter_var($e, FILTER_VALIDATE_EMAIL));
 
         return array_values(array_unique($emails));
+    }
+
+    /** @return string[] adresses des joueurs cochés */
+    public static function playerEmails(object $pool): array
+    {
+        $emails = [];
+        foreach (ScoreboardSkittlesPoolModel::SLOTS as $slot => $letter) {
+            $k = ScoreboardSkittlesPoolModel::key($slot);
+            $e = strtolower(trim((string) ($pool->{$k . '_email'} ?? '')));
+            if (!empty($pool->{'send_to_' . $k}) && filter_var($e, FILTER_VALIDATE_EMAIL)) {
+                $emails[] = $e;
+            }
+        }
+        return $emails;
     }
 
     /**
@@ -51,7 +66,13 @@ class SkittlesPoolMailer
             // L'expéditeur doit rester le compte SMTP (send.one.com peut refuser un autre expéditeur) ; les réponses vont au DS.
             $email->setFrom(config('Email')->fromEmail, 'RBC Disonais');
             $email->setReplyTo(ScoreboardMatchModel::CLUB_DS_EMAIL, 'Directeur sportif — RBC Disonais');
-            $email->setTo($recipients);
+            // Joueurs en copie cachée : leurs adresses ne circulent pas entre eux
+            $players = array_values(array_intersect($recipients, self::playerEmails($pool)));
+            $others  = array_values(array_diff($recipients, $players));
+            $email->setTo($others ?: [config('Email')->fromEmail]);
+            if ($players) {
+                $email->setBCC($players);
+            }
             $email->setSubject('Feuille récapitulative — Tournoi régional 5 Quilles — ' . $pool->name
                 . ($pool->scheduled_at ? ' (' . date('d/m/Y', strtotime($pool->scheduled_at)) . ')' : ''));
             $email->setMessage(view('emails/skittles_pool', [
