@@ -70,6 +70,33 @@ class ScoreboardSetupController extends BaseController
         ]);
     }
 
+    /** Ajout à la main d'un joueur externe (les membres du club viennent de leur fiche membre). */
+    public function storePlayer()
+    {
+        $last  = mb_strtoupper(trim((string) $this->request->getPost('last_name')), 'UTF-8');
+        $first = trim((string) $this->request->getPost('first_name'));
+        $club  = mb_strtoupper(trim((string) $this->request->getPost('club')), 'UTF-8');
+        $code  = mb_substr(mb_strtoupper(trim((string) $this->request->getPost('club_code')), 'UTF-8'), 0, 10);
+        $lic   = mb_substr(trim((string) $this->request->getPost('license')), 0, 25);
+        $email = mb_strtolower(trim((string) $this->request->getPost('email')), 'UTF-8');
+        if ($last === '' || $first === '') {
+            return redirect()->back()->withInput()->with('error', 'Nom et prénom obligatoires.');
+        }
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return redirect()->back()->withInput()->with('error', "L'adresse e-mail est invalide.");
+        }
+
+        $model = new ScoreboardPlayerModel();
+        if ($model->where(['last_name' => $last, 'first_name' => $first, 'club' => $club !== '' ? $club : null])->first()) {
+            return redirect()->back()->withInput()->with('error', 'Ce joueur existe déjà.');
+        }
+        $model->insert(['last_name' => $last, 'first_name' => $first, 'club' => $club !== '' ? $club : null,
+                        'club_code' => $code !== '' ? $code : null, 'license' => $lic !== '' ? $lic : null,
+                        'email' => $email !== '' ? mb_substr($email, 0, 150) : null]);
+
+        return redirect()->to(base_url('admin/scoreboard/players'))->with('success', 'Joueur ajouté.');
+    }
+
     public function updatePlayer(int $id)
     {
         $last  = mb_strtoupper(trim((string) $this->request->getPost('last_name')), 'UTF-8');

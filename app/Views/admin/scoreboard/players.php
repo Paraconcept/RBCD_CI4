@@ -10,7 +10,18 @@
       Ces joueurs sont ajoutés automatiquement lors de l'encodage d'une rencontre et proposés ensuite
       en auto-complétion. Les membres du club n'apparaissent pas ici : ils viennent de la fiche membre.
       L'adresse e-mail sert à leur envoyer leurs feuilles de match et la feuille récapitulative des poules 5 quilles.
+      Vous pouvez aussi en ajouter un ci-dessous.
     </p>
+    <form method="post" action="<?= base_url('admin/scoreboard/players') ?>" class="form-row align-items-end mb-3" autocomplete="off">
+      <?= csrf_field() ?>
+      <div class="form-group col-md-2"><label for="last_name">Nom <span class="text-danger">*</span></label><input type="text" name="last_name" id="last_name" class="form-control" style="text-transform:uppercase" required value="<?= esc(old('last_name')) ?>"></div>
+      <div class="form-group col-md-2"><label for="first_name">Prénom <span class="text-danger">*</span></label><input type="text" name="first_name" id="first_name" class="form-control" required value="<?= esc(old('first_name')) ?>"></div>
+      <div class="form-group col-md-2"><label for="club">Club</label><input type="text" name="club" id="club" class="form-control" style="text-transform:uppercase" value="<?= esc(old('club')) ?>"></div>
+      <div class="form-group col-md-1"><label for="club_code">Code</label><input type="text" name="club_code" id="club_code" class="form-control" maxlength="10" style="text-transform:uppercase" placeholder="LLL 30" value="<?= esc(old('club_code')) ?>"></div>
+      <div class="form-group col-md-1"><label for="license">Licence</label><input type="text" name="license" id="license" class="form-control" maxlength="25" value="<?= esc(old('license')) ?>"></div>
+      <div class="form-group col-md-3"><label for="email">E-mail</label><input type="email" name="email" id="email" class="form-control" maxlength="150" value="<?= esc(old('email')) ?>"></div>
+      <div class="form-group col-md-1"><button class="btn btn-success btn-block" title="Ajouter"><i class="fas fa-plus"></i></button></div>
+    </form>
     <?php if (!$players): ?>
       <p class="text-muted text-center mb-0">Aucun joueur externe encodé pour l'instant.</p>
     <?php else: ?>

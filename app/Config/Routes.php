@@ -449,6 +449,7 @@ $routes->group('admin', static function ($routes) {
         $routes->get ('scoreboard/players/search',        'Admin\ScoreboardController::searchPlayers');
         $routes->get ('scoreboard/players/email',         'Admin\ScoreboardController::playerEmail');
         $routes->get ('scoreboard/players',               'Admin\ScoreboardSetupController::players');
+        $routes->post('scoreboard/players',               'Admin\ScoreboardSetupController::storePlayer');
         $routes->post('scoreboard/players/(:num)/update', 'Admin\ScoreboardSetupController::updatePlayer/$1');
         $routes->post('scoreboard/players/(:num)/delete', 'Admin\ScoreboardSetupController::deletePlayer/$1');
         $routes->post('scoreboard/devices/(:num)/delete', 'Admin\ScoreboardSetupController::deleteDevice/$1');
