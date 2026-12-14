@@ -122,7 +122,17 @@
             }
         }
         if (st.pick && left.indexOf(st.pick) !== -1) return;
+        // Jamais deux fois de suite la même figure, même au changement de joueur, sauf s'il ne reste qu'elle
+        const prev = (st.picks || []).slice(-1)[0];
+        const other = left.filter((k) => k !== prev);
+        if (other.length) left = other;
         st.pick = left.length ? left[Math.floor(Math.random() * left.length)] : null;
+    }
+
+    // Figures tirées coup après coup : la dernière est exclue du tirage suivant, l'annulation la retire
+    function logPick() {
+        if (!QP || !st.pick) return;
+        (st.picks = st.picks || []).push(st.pick);
     }
 
     function saladHit(k) {
@@ -130,6 +140,7 @@
         if (!FIG[k - 1]) { flash('Pas de figure n° ' + k); render(); return; }
         const w = saladWalk(), p = w.cur;
         if (w.prog[p][k - 1] >= FIG[k - 1]['p' + p]) { flash('Point « ' + FIG[k - 1].label + ' »\ndéjà terminé'); render(); return; }
+        logPick();
         st.innings.push(k);
         flashMsg = ''; clearTimeout(flashTimer);
         // Toutes ses figures terminées : la reprise s'arrête d'elle-même
@@ -141,6 +152,7 @@
 
     function saladMiss() {
         if (st.finished) return;
+        logPick();
         st.innings.push(0);
         flashMsg = ''; clearTimeout(flashTimer);
         saladCheckEnd();
@@ -154,7 +166,8 @@
         const last = st.innings.pop();
         // Fin de reprise automatique (toutes les figures terminées) : on retire aussi la figure qui l'a provoquée
         if (last === 0 && st.innings.length && st.innings[st.innings.length - 1] > 0 && saladDone(saladWalk(), saladWalk().cur)) st.innings.pop();
-        st.pick = null; ensurePick();
+        st.pick = QP && st.picks && st.picks.length ? st.picks.pop() : null;
+        ensurePick();
         commit();
     }
 
