@@ -137,15 +137,7 @@ class TreasuryController extends BaseController
 
     private function availableYears(): array
     {
-        $db    = \Config\Database::connect();
-        $years = array_merge(
-            array_column($db->table('member_club_fees')->select('year')->distinct()->get()->getResultArray(), 'year'),
-            array_column($db->table('member_payments')->select('year')->distinct()->get()->getResultArray(), 'year'),
-            [(int) date('Y')]
-        );
-        $years = array_unique(array_map('intval', $years));
-        rsort($years);
-        return $years;
+        return range((int) date('Y') + 1, 2026);
     }
 
     public function settings(): string
