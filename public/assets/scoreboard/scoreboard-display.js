@@ -61,6 +61,7 @@
             finished: srv.status === 'finished',
             paused: !!srv.paused,
         };
+        if (srv.picks) { s.picks = srv.picks.slice(); s.pick = srv.pick || null; }
         if (C.spectator) return s;
         try {
             const local = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
@@ -537,7 +538,7 @@
         fetch(C.urls.save, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-            body: JSON.stringify({ rev: st.rev, innings: st.innings, current_run: st.run, extensions: st.ext, finished: st.finished, paused: !!st.paused }),
+            body: JSON.stringify({ rev: st.rev, innings: st.innings, current_run: st.run, extensions: st.ext, finished: st.finished, paused: !!st.paused, picks: st.picks || [], pick: st.pick || null }),
         }).then(function (r) {
             if (r.status === 409) { window.location.href = C.urls.table; return; }
             if (!r.ok) throw new Error('HTTP ' + r.status);

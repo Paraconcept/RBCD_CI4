@@ -55,7 +55,7 @@ class ScoreboardMatchModel extends Model
 
     protected $allowedFields = [
         'type', 'team_encounter_id', 'final_id', 'final_order', 'final_placement', 'skittles_pool_id', 'p1_pool_slot', 'p2_pool_slot', 'status', 'table_id', 'scheduled_at', 'competition', 'match_number',
-        'discipline', 'format', 'innings_limit', 'unequal_innings', 'sets_to_win', 'salad_figures', 'salad_state',
+        'discipline', 'format', 'innings_limit', 'unequal_innings', 'sets_to_win', 'salad_figures', 'salad_state', 'salad_picks',
         'shot_clock_enabled', 'shot_clock_seconds', 'shot_clock_extensions', 'shot_clock_auto_start', 'signature_required',
         'send_to_club_ds', 'club_ds_email', 'send_to_dsr', 'dsr_email', 'send_to_cdr', 'cdr_email', 'send_to_organizer_ds', 'organizer_ds_email', 'send_to_p1', 'p1_email', 'send_to_p2', 'p2_email', 'recap_to_p1', 'recap_to_p2', 'result_sent_at', 'result_sent_to', 'result_send_error',
         'p1_member_id', 'p1_final_player_id', 'p1_last_name', 'p1_first_name', 'p1_club', 'p1_license',
@@ -124,6 +124,8 @@ class ScoreboardMatchModel extends Model
                 'rev'         => (int) $match->rev,
                 'status'      => $match->status,
                 'innings'     => self::saladEvents($match),
+                'picks'       => self::saladPicks($match)['log'],
+                'pick'        => self::saladPicks($match)['cur'],
                 'current_run' => 0,
                 'paused'      => (bool) ($match->paused ?? false),
                 'extensions'  => [0, 0],
@@ -467,6 +469,12 @@ class ScoreboardMatchModel extends Model
         ];
         if ($salad) {
             $update['salad_state'] = json_encode($events);
+            if (self::isQuickPick($match)) {
+                $update['salad_picks'] = json_encode([
+                    'log' => array_map('intval', array_values((array) ($state['picks'] ?? []))),
+                    'cur' => isset($state['pick']) ? (int) $state['pick'] : null,
+                ]);
+            }
         }
         if (self::isTrio($match)) {
             $update += ['p3_points' => $totals[3]['points'], 'p3_innings' => $totals[3]['innings'], 'p3_high_run' => $totals[3]['high']];
@@ -532,6 +540,16 @@ class ScoreboardMatchModel extends Model
     public static function saladEvents(object $m): array
     {
         return array_map('intval', json_decode((string) ($m->salad_state ?? ''), true) ?: []);
+    }
+
+    /** Quick Pick : figures tirées pour les coups joués (log) et figure du coup en cours (cur). */
+    public static function saladPicks(object $m): array
+    {
+        $d = json_decode((string) ($m->salad_picks ?? ''), true) ?: [];
+        return [
+            'log' => array_map('intval', (array) ($d['log'] ?? [])),
+            'cur' => isset($d['cur']) ? (int) $d['cur'] : null,
+        ];
     }
 
     /**
