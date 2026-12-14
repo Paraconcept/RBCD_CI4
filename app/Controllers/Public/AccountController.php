@@ -27,6 +27,33 @@ class AccountController extends BaseController
             ? $this->getMemberStats($memberId)
             : null;
 
+        // Consultation des statistiques d'un autre membre : réservée au rôle Webmaster
+        $canViewOthers    = in_array('Webmaster', session()->get('admin_roles') ?? [], true);
+        $federatedMembers = [];
+        $statsMember      = $member;
+        $viewStats        = $memberStats;
+        $viewingOther     = false;
+
+        if ($canViewOthers) {
+            $federatedMembers = (new MemberModel())
+                ->select('id, last_name, first_name')
+                ->where('is_federated', 1)
+                ->orderBy('last_name', 'ASC')
+                ->orderBy('first_name', 'ASC')
+                ->findAll();
+
+            $otherId = (int) ($this->request->getGet('membre') ?? 0);
+            if ($otherId && $otherId !== $memberId) {
+                $other = (new MemberModel())->find($otherId);
+                if ($other && $other->is_federated) {
+                    $statsMember  = $other;
+                    $viewStats    = $this->getMemberStats($otherId);
+                    $viewingOther = true;
+                    $tab          = 'statistiques';
+                }
+            }
+        }
+
         return view('public/pages/mon_compte', [
             'title'       => 'Mon compte — RBC Disonais',
             'page_title'  => 'Mon compte',
@@ -37,6 +64,11 @@ class AccountController extends BaseController
             'member'      => $member,
             'activeTab'   => $tab,
             'memberStats' => $memberStats,
+            'canViewOthers'    => $canViewOthers,
+            'federatedMembers' => $federatedMembers,
+            'statsMember'      => $statsMember,
+            'viewStats'        => $viewStats,
+            'viewingOther'     => $viewingOther,
             'success'     => session()->getFlashdata('success'),
             'error'       => session()->getFlashdata('error'),
         ]);

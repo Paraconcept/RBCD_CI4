@@ -674,8 +674,44 @@
   <!-- ── Tab 4 : Mes statistiques ── -->
   <div class="mc-tab-pane <?= $activeTab === 'statistiques' ? 'active' : '' ?>" id="tab-statistiques">
     <div class="mc-section-title d-flex align-items-center justify-content-between">
-      <span><i class="fas fa-chart-bar me-2"></i>Mes statistiques d'arbitrage</span>
+      <span><i class="fas fa-chart-bar me-2"></i><?= $viewingOther
+          ? "Statistiques d'arbitrage de " . esc($statsMember->first_name . ' ' . mb_strtoupper($statsMember->last_name))
+          : "Mes statistiques d'arbitrage" ?></span>
     </div>
+
+    <?php if ($canViewOthers): ?>
+      <form method="get" action="<?= base_url('mon-compte') ?>" class="ms-viewer d-flex flex-wrap align-items-center gap-2 mb-3">
+        <input type="hidden" name="tab" value="statistiques">
+        <label for="ms-viewer-select" class="mb-0"><i class="fas fa-user-secret me-1"></i>Voir les statistiques de :</label>
+        <select id="ms-viewer-select" name="membre" class="form-select form-select-sm" style="width:auto;min-width:240px;" onchange="this.form.submit()">
+          <option value="">— Moi-même —</option>
+          <?php foreach ($federatedMembers as $fm): ?>
+            <?php if ((int) $fm->id === (int) ($member->id ?? 0)) continue; ?>
+            <option value="<?= $fm->id ?>" <?= $viewingOther && (int) $statsMember->id === (int) $fm->id ? 'selected' : '' ?>>
+              <?= esc(mb_strtoupper($fm->last_name) . ' ' . $fm->first_name) ?>
+            </option>
+          <?php endforeach; ?>
+        </select>
+        <?php if ($viewingOther): ?>
+          <a href="<?= base_url('mon-compte?tab=statistiques') ?>" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-undo me-1"></i>Revenir à mes statistiques
+          </a>
+        <?php endif; ?>
+      </form>
+    <?php endif; ?>
+
+    <?php if ($viewingOther): ?>
+      <div class="mc-alert mb-3" style="background:#fff8e1;border:1px solid #ffe082;color:#795548;">
+        <i class="fas fa-eye me-2"></i>
+        Vous consultez les statistiques de <strong><?= esc($statsMember->first_name . ' ' . mb_strtoupper($statsMember->last_name)) ?></strong> (lecture seule).
+      </div>
+    <?php endif; ?>
+
+    <?php
+      // Les autres onglets restent ceux du membre connecté ; seul cet onglet suit la sélection
+      $ownMember = $member;
+      $member    = $statsMember;
+    ?>
 
     <?php if (!$member): ?>
       <div class="mc-no-member">
@@ -691,7 +727,7 @@
       </div>
 
     <?php else:
-      $ms = $memberStats;
+      $ms = $viewStats;
     ?>
 
       <!-- Explication règle -->
@@ -769,7 +805,7 @@
           ?>
           <div class="ms-stat-card <?= $cardSoldeClass ?>">
             <div class="ms-val <?= $soldeClass ?>"><?= $soldeFmt ?></div>
-            <div class="ms-lbl"><strong>Mon Solde</strong></div>
+            <div class="ms-lbl"><strong><?= $viewingOther ? 'Solde' : 'Mon Solde' ?></strong></div>
           </div>
         </div>
       </div>
@@ -778,12 +814,20 @@
       <?php if ($ms['status'] === 'deficit'): ?>
         <div class="mc-alert mc-alert-error mb-4">
           <i class="fas fa-exclamation-triangle me-2"></i>
-          Vous êtes redevable de <strong><?= abs($soldeFmt) ?></strong> service(s) — pensez à vous inscrire à l'arbitrage, au bar ou comme marqueur !
+          <?php if ($viewingOther): ?>
+            Ce membre est redevable de <strong><?= abs($soldeFmt) ?></strong> service(s).
+          <?php else: ?>
+            Vous êtes redevable de <strong><?= abs($soldeFmt) ?></strong> service(s) — pensez à vous inscrire à l'arbitrage, au bar ou comme marqueur !
+          <?php endif; ?>
         </div>
       <?php elseif ($ms['status'] === 'ok'): ?>
         <div class="mc-alert mc-alert-success mb-4">
           <i class="fas fa-check-circle me-2"></i>
-          Vous êtes en ordre pour cette saison — mais rien ne vous empêche de vous inscrire à l'arbitrage, au bar ou comme marqueur et prendre de l'avance !
+          <?php if ($viewingOther): ?>
+            Ce membre est en ordre pour cette saison.
+          <?php else: ?>
+            Vous êtes en ordre pour cette saison — mais rien ne vous empêche de vous inscrire à l'arbitrage, au bar ou comme marqueur et prendre de l'avance !
+          <?php endif; ?>
         </div>
       <?php endif; ?>
 
@@ -871,6 +915,7 @@
       <?php endif; ?>
 
     <?php endif; ?>
+    <?php $member = $ownMember; ?>
   </div>
 
 </div><!-- /mc-tabs-wrap -->
