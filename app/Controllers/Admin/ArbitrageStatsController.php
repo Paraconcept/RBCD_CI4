@@ -36,7 +36,7 @@ class ArbitrageStatsController extends BaseController
             ->where('se.match_date <=', $seasonEnd)
             ->get()->getResultObject();
 
-        // Un jour de finale peut compter plusieurs rencontres arbitrées : une seule présence par jour
+        // Un jour de finale peut compter plusieurs rencontres arbitrées ou marquées : une seule présence par jour
         $arbRows = $db->query("
             SELECT DISTINCT sa.member_id AS resolved_member_id, se.match_date
             FROM schedule_arbitrage sa
@@ -57,7 +57,7 @@ class ArbitrageStatsController extends BaseController
         ", [$seasonStart, $seasonEnd])->getResultObject();
 
         $mrqRows = $db->query("
-            SELECT sm.member_id AS resolved_member_id, se.match_date
+            SELECT DISTINCT sm.member_id AS resolved_member_id, se.match_date
             FROM schedule_marqueurs sm
             JOIN schedule_encounters se ON se.id = sm.encounter_id
             JOIN members m ON m.id = sm.member_id
@@ -88,7 +88,7 @@ class ArbitrageStatsController extends BaseController
             $allDates[$r->duty_date] = true;
         }
 
-        // Index marqueur dates per member
+        // Index marqueur dates per member (one per day)
         $mrqByMember = [];
         foreach ($mrqRows as $r) {
             $mrqByMember[$r->resolved_member_id][] = $r->match_date;
