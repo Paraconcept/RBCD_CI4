@@ -18,6 +18,9 @@ class TreasuryRevenueModel extends Model
         'subside'      => 'Subside',
         'sponsor'      => 'Sponsor / Mécénat',
         'remise_prix'  => 'Primes des finalistes reçues',
+        'cotis_frbb'   => 'Cotisations FRBB',
+        'cotis_club'   => 'Cotisations Club',
+        'sumup'        => 'Transferts SumUp',
         'divers'       => 'Divers',
     ];
 
