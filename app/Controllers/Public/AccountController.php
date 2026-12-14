@@ -93,8 +93,9 @@ class AccountController extends BaseController
             ->where('se.match_date <=', $seasonEnd)
             ->get()->getResultObject();
 
+        // Un jour de finale peut compter plusieurs rencontres arbitrées : une seule présence par jour
         $arbRows = $db->query("
-            SELECT se.match_date
+            SELECT DISTINCT se.match_date
             FROM schedule_arbitrage sa
             JOIN schedule_encounters se ON se.id = sa.encounter_id
             WHERE sa.member_id = ?
