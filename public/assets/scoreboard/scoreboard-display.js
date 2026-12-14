@@ -648,7 +648,7 @@
         const w = walk();
         PLAYERS.forEach(function (p) {
             // La série en cours n'est ajoutée au score qu'à la validation de la reprise (Entrée).
-            // Par sets : le grand chiffre est le score du set, moyenne et série max portent sur toute la partie.
+            // Par sets : score et moyenne portent sur le set en cours, la série max sur toute la partie.
             const t = totals(p);
             const ts = totals(p, w.set);
             const el = panels[p];
@@ -661,7 +661,7 @@
                 score.classList.remove('bump'); void score.offsetWidth; score.classList.add('bump');
             }
             lastScores[p] = ts.pts;
-            el.querySelector('[data-avg]').textContent = avgText(t.pts, t.inn, SK ? totals(other(p)).pts : 0);
+            el.querySelector('[data-avg]').textContent = avgText(ts.pts, ts.inn, SK ? totals(other(p), w.set).pts : 0);
             el.querySelector('[data-hr]').textContent = t.hr;
             if (N === 2) renderLast5(p, el.querySelector('[data-last5]'), w);
             if (SETS) {
