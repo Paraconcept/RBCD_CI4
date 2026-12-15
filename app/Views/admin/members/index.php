@@ -15,6 +15,9 @@
                     <a class="dropdown-item status-filter" href="#" data-filter="all">Tous</a>
                 </div>
             </div>
+            <a href="<?= base_url('admin/members/export') ?>" class="btn btn-success btn-sm mr-2">
+                <i class="fas fa-file-export mr-1"></i> Exporter
+            </a>
             <a href="<?= base_url('admin/members/login-status') ?>" class="btn btn-info btn-sm mr-2">
                 <i class="fas fa-key mr-1"></i> Statut connexion
             </a>
