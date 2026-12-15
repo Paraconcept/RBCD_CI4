@@ -146,6 +146,7 @@
             <i class="far fa-file-pdf"></i>
             <span>Règlement d'ordre intérieur</span>
           </a>
+          <?php if (session()->get('member_logged_in')): ?>
           <a href="<?= base_url('documents/reglement-sportif-2026-2027') ?>" class="doc-btn" target="_blank">
             <i class="far fa-file-pdf"></i>
             <span>Règlement Sportif</span>
@@ -158,6 +159,7 @@
             <i class="far fa-file-pdf"></i>
             <span>R.G.P.D.</span>
           </a>
+          <?php endif; ?>
         </div>
       </div>
     </div>
