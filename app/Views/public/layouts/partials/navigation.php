@@ -135,6 +135,7 @@
                     </ul>
                   </li>
 
+                  <?php if (session()->get('member_logged_in')): ?>
                   <?php
                     $clubDocs = $db->table('club_documents')
                         ->where('filename IS NOT NULL', null, false)
@@ -152,6 +153,7 @@
                       <li><a href="<?= base_url('documents/marquoirs-how-to') ?>">Marquoirs : How To</a></li>
                     </ul>
                   </li>
+                  <?php endif; ?>
 
                   <li class="menu-item">
                     <a href="<?= base_url('tableau') ?>">Au Tableau</a>
