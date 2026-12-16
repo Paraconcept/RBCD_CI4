@@ -116,6 +116,29 @@
 
 <!-- Scripts de bas de page -->
 <script src="<?= base_url('studypress/js/custom.js') ?>"></script>
+<script>
+// Tous les sous-menus du menu principal prennent la largeur du plus large (ordinateur uniquement)
+(function () {
+  function equalizeDropdowns() {
+    const menus = document.querySelectorAll('.menuzord-menu ul.dropdown');
+    menus.forEach(function (ul) { ul.style.minWidth = ''; });
+    if (window.innerWidth < 1200) return;
+    let max = 0;
+    menus.forEach(function (ul) {
+      const prev = ul.getAttribute('style') || '';
+      ul.style.visibility = 'hidden';
+      ul.style.display = 'block';
+      max = Math.max(max, Math.ceil(ul.getBoundingClientRect().width));
+      ul.setAttribute('style', prev);
+    });
+    if (max) menus.forEach(function (ul) { ul.style.minWidth = max + 'px'; });
+  }
+  window.addEventListener('load', equalizeDropdowns);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(equalizeDropdowns);
+  let t;
+  window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(equalizeDropdowns, 200); });
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
 
 <?= $this->renderSection('scripts') ?>

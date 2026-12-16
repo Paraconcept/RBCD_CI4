@@ -139,6 +139,9 @@ h2.text-theme-colored2                     { color: #84252B !important; }
 }
 
 
-/* Sous-menus Saison et Archives : « Promotions / Rétrogradations » sur une seule ligne */
-.menuzord-menu ul.dropdown.dropdown-wide { min-width: 300px; }
-.menuzord-responsive .menuzord-menu ul.dropdown.dropdown-wide { min-width: 0; }
+/* Sous-menus (ordinateur) : chaque libellé sur une seule ligne ; la largeur commune
+   est ensuite alignée sur le sous-menu le plus large (script dans layouts/main.php) */
+@media (min-width: 1200px) {
+    .menuzord-menu ul.dropdown { width: max-content; min-width: 230px; }
+    .menuzord-menu ul.dropdown li a { white-space: nowrap; }
+}

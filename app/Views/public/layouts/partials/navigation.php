@@ -91,7 +91,7 @@
                   ?>
                   <li class="menu-item">
                     <a href="#">Saison <?= ANNEE_1 ?>-<?= ANNEE_2 ?></a>
-                    <ul class="dropdown dropdown-wide">
+                    <ul class="dropdown">
                       <li><a href="<?= base_url('saison/resultats') ?>">Résultats sportifs</a></li>
                       <li><a href="<?= base_url('saison/promotions') ?>">Promotions / Rétrogradations</a></li>
                       <li><a href="<?= base_url('saison/categories') ?>">Tableaux des moyennes</a></li>
@@ -128,7 +128,7 @@
 
                   <li class="menu-item">
                     <a href="#">Archives</a>
-                    <ul class="dropdown dropdown-wide">
+                    <ul class="dropdown">
                       <li><a href="<?= base_url('archives/anciennes-news') ?>">Anciennes News<i class="far fa-newspaper"></i></a></li>
                       <li><a href="<?= base_url('archives/journal') ?>">Journal "Partie Libre"<i class="fas <?= session()->get('member_logged_in') ? 'fa-lock-open' : 'fa-lock' ?>" style="color:<?= session()->get('member_logged_in') ? '#2e7d32' : '#c0392b' ?>"></i></a></li>
                       <li><a href="<?= base_url('archives/resultats') ?>">Résultats sportifs</a></li>
