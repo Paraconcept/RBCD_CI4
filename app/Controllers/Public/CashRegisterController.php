@@ -147,7 +147,7 @@ class CashRegisterController extends BaseController
         ]);
     }
 
-    /** Barmen possibles : détenteurs d'une clé ; celui du planning des permanences en premier. */
+    /** Barmen possibles : détenteurs d'une clé et membres fédérés ; celui du planning des permanences en premier. */
     public function bartenders()
     {
         $period  = $this->request->getGet('period') === 'am' ? 'am' : 'soir';
@@ -155,7 +155,7 @@ class CashRegisterController extends BaseController
         $planId  = $planned && $planned->member_id ? (int) $planned->member_id : null;
 
         $list = [];
-        foreach ((new MemberKeyModel())->getActiveKeyHolders() as $m) {
+        foreach ((new MemberKeyModel())->getBartenderCandidates() as $m) {
             $list[] = ['id' => (int) $m->id, 'name' => BarClientModel::normalize($m->last_name . ' ' . $m->first_name), 'planned' => (int) $m->id === $planId];
         }
         usort($list, static fn ($a, $b) => [$b['planned'], $a['name']] <=> [$a['planned'], $b['name']]);
@@ -171,7 +171,7 @@ class CashRegisterController extends BaseController
         )]);
     }
 
-    /** Relais : un autre détenteur de clé reprend la caisse, le service et ses tickets ouverts continuent. */
+    /** Relais : un autre barman possible (clé ou fédéré) reprend la caisse, le service et ses tickets ouverts continuent. */
     public function changeBartender()
     {
         $service = $this->services->getOpen();

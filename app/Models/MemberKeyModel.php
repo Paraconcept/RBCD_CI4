@@ -30,6 +30,20 @@ class MemberKeyModel extends Model
             ->get()->getResultObject();
     }
 
+    /** Peuvent tenir la caisse du bar : détenteurs d'une clé (fédérés ou non) et membres fédérés (même sans clé). */
+    public function getBartenderCandidates(): array
+    {
+        return $this->db->table('members m')
+            ->select('m.id, m.last_name, m.first_name')
+            ->where('m.is_active', 1)
+            ->groupStart()
+                ->where('m.is_federated', 1)
+                ->orWhere('EXISTS (SELECT 1 FROM members_keys mk WHERE mk.member_id = m.id AND mk.returned_date IS NULL)', null, false)
+            ->groupEnd()
+            ->orderBy('m.last_name')->orderBy('m.first_name')
+            ->get()->getResultObject();
+    }
+
     public function getAllWithHolder(): array
     {
         return $this->db->table('members_keys mk')

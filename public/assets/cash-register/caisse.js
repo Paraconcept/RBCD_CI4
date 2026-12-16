@@ -336,7 +336,7 @@
         renderBartenders();
     }
 
-    // Saisie d'un détenteur de clé, commune à « Qui ouvre ? » et « Qui clôture ? »
+    // Saisie d'un barman possible (clé ou fédéré), commune à « Qui ouvre ? » et « Qui clôture ? »
     function renderPicker(o) {
         o.box.innerHTML = (o.text ? esc(o.text) : '<span class="ph">Ton nom ou ton prénom…</span>') + (o.active ? '<i class="caret"></i>' : '');
         o.box.classList.toggle('idle', !o.active);
@@ -349,7 +349,7 @@
         } else if (q.length >= 2) {
             hits = o.list.map(b => [matchAt(b.name, q), b]).filter(([i]) => i >= 0)
                 .sort((x, y) => (x[0] > 0) - (y[0] > 0)).map(([, b]) => b).slice(0, 4);
-            found = hits.length ? 'Membres détenteurs d’une clé · touche ton nom' : 'Aucun détenteur de clé à ce nom.';
+            found = hits.length ? 'Membres avec clé ou fédérés · touche ton nom' : 'Aucun membre avec clé ou fédéré à ce nom.';
         } else {
             hits = o.list.filter(o.isDefault);
             found = hits.length ? o.defaultLabel : 'Tape les premières lettres de ton nom ou de ton prénom.';
@@ -1086,7 +1086,7 @@
 
     $('btnClose').addEventListener('click', () => setMode('closer'));
 
-    // « Qui clôture ? » : le barman en service est proposé d'office, un autre détenteur de clé peut clôturer à sa place
+    // « Qui clôture ? » : le barman en service est proposé d'office, un autre barman possible peut clôturer à sa place
     async function enterCloser() {
         S.accents = false;
         S.clPicked = S.service.bartenderId ? { id: S.service.bartenderId, name: S.service.bartender } : null;
