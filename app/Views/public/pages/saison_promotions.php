@@ -29,7 +29,7 @@
                       aria-expanded="true" aria-controls="season-panel">
                 <i class="fas fa-sort-amount-up-alt me-3" style="opacity:.7"></i>
                 <strong>Saison <?= esc($season) ?></strong>
-                <span class="sr-count ms-3"><?= count($rows) ?> changement<?= count($rows) > 1 ? 's' : '' ?></span>
+                <span class="sr-count ms-3"><?= count($rows) ?> entrée<?= count($rows) > 1 ? 's' : '' ?></span>
               </button>
             </h2>
             <div id="season-panel" class="accordion-collapse collapse show"

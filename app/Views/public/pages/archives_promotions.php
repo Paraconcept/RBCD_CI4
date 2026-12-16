@@ -39,7 +39,7 @@
                       aria-expanded="false" aria-controls="<?= $sid ?>">
                 <i class="fas fa-sort-amount-up-alt me-3" style="opacity:.7"></i>
                 <strong>Saison <?= esc($season) ?></strong>
-                <span class="sr-count ms-3"><?= count($rows) ?> changement<?= count($rows) > 1 ? 's' : '' ?></span>
+                <span class="sr-count ms-3"><?= count($rows) ?> entrée<?= count($rows) > 1 ? 's' : '' ?></span>
               </button>
             </h2>
             <div id="<?= $sid ?>" class="accordion-collapse collapse"
