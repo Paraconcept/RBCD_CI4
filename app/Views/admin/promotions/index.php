@@ -6,8 +6,8 @@ use App\Models\MemberPromotionModel;
 
 $typeBadge = static fn (string $type): string => match ($type) {
     'promotion'        => '<span class="badge badge-success"><i class="fas fa-arrow-up mr-1"></i>Promotion</span>',
-    'relegation'       => '<span class="badge badge-danger"><i class="fas fa-arrow-down mr-1"></i>Rétrogradation</span>',
-    'reclassification' => '<span class="badge badge-info"><i class="fas fa-exchange-alt mr-1"></i>Reclassement</span>',
+    'retrogradation'       => '<span class="badge badge-danger"><i class="fas fa-arrow-down mr-1"></i>Rétrogradation</span>',
+    'reclassement' => '<span class="badge badge-info"><i class="fas fa-exchange-alt mr-1"></i>Reclassement</span>',
     default            => '<span class="badge badge-secondary">' . esc($type) . '</span>',
 };
 $openSeason = isset($grouped[SAISON_EN_COURS]) ? SAISON_EN_COURS : array_key_first($grouped);
@@ -53,11 +53,11 @@ $accordionId = 'accordionPromotions';
             <?php if (!empty($counts['promotion'])): ?>
               <span class="badge badge-success mr-1" title="Promotions"><i class="fas fa-arrow-up mr-1"></i><?= $counts['promotion'] ?></span>
             <?php endif; ?>
-            <?php if (!empty($counts['reclassification'])): ?>
-              <span class="badge badge-info mr-1" title="Reclassements"><i class="fas fa-exchange-alt mr-1"></i><?= $counts['reclassification'] ?></span>
+            <?php if (!empty($counts['reclassement'])): ?>
+              <span class="badge badge-info mr-1" title="Reclassements"><i class="fas fa-exchange-alt mr-1"></i><?= $counts['reclassement'] ?></span>
             <?php endif; ?>
-            <?php if (!empty($counts['relegation'])): ?>
-              <span class="badge badge-danger mr-1" title="Rétrogradations"><i class="fas fa-arrow-down mr-1"></i><?= $counts['relegation'] ?></span>
+            <?php if (!empty($counts['retrogradation'])): ?>
+              <span class="badge badge-danger mr-1" title="Rétrogradations"><i class="fas fa-arrow-down mr-1"></i><?= $counts['retrogradation'] ?></span>
             <?php endif; ?>
             <i class="fas fa-chevron-down accordion-chevron ml-2"></i>
           </span>

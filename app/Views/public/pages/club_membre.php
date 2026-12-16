@@ -168,8 +168,8 @@
 .promo-arrow { color:#84252B; margin:0 6px; }
 .promo-type { display:inline-block; font-size:.75rem; font-weight:700; border-radius:4px; padding:3px 9px; white-space:nowrap; }
 .promo-type-promotion        { background:#e8f5e9; color:#2e7d32; }
-.promo-type-relegation       { background:#fce4ec; color:#c62828; }
-.promo-type-reclassification { background:#e3f2fd; color:#1565c0; }
+.promo-type-retrogradation       { background:#fce4ec; color:#c62828; }
+.promo-type-reclassement { background:#e3f2fd; color:#1565c0; }
 
 /* Colonne coordonnées : séparation verticale sur desktop, horizontale sur mobile */
 @media (min-width: 768px) {
@@ -392,7 +392,7 @@ $catRow = function(string $label, string $field) use ($categories, $categoryScal
             ? ' <small>(' . esc($scale->categories_text) . ')</small>' : '';
         return '<span class="promo-cat">' . esc($code) . $label . '</span>';
     };
-    $promoIcons = ['promotion' => 'fa-arrow-up', 'relegation' => 'fa-arrow-down', 'reclassification' => 'fa-exchange-alt'];
+    $promoIcons = ['promotion' => 'fa-arrow-up', 'retrogradation' => 'fa-arrow-down', 'reclassement' => 'fa-exchange-alt'];
   ?>
   <div class="section-card">
     <div class="section-title"><i class="fas fa-sort-amount-up-alt me-2"></i>Promotions / Rétrogradations</div>

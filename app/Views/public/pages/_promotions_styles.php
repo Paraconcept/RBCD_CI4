@@ -37,8 +37,8 @@ a.sr-photo:hover { opacity: .8; }
     width: 26px; height: 26px; border-radius: 4px; color: #fff; font-size: .85rem;
 }
 .promo-square-promotion        { background: #28a745; }
-.promo-square-relegation       { background: #dc3545; }
-.promo-square-reclassification { background: #1e88e5; }
+.promo-square-retrogradation       { background: #dc3545; }
+.promo-square-reclassement { background: #1e88e5; }
 
 /* Lien archives */
 .btn-sr-archives {

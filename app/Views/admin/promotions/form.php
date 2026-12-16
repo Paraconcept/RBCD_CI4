@@ -72,12 +72,12 @@ $type   = old('type', $row->type ?? 'promotion');
                 <label class="custom-control-label text-success font-weight-bold" for="type_promotion"><i class="fas fa-arrow-up mr-1"></i>Promotion</label>
               </div>
               <div class="custom-control custom-radio custom-control-inline">
-                <input type="radio" name="type" id="type_relegation" value="relegation" class="custom-control-input" <?= $type === 'relegation' ? 'checked' : '' ?>>
-                <label class="custom-control-label text-danger font-weight-bold" for="type_relegation"><i class="fas fa-arrow-down mr-1"></i>Rétrogradation</label>
+                <input type="radio" name="type" id="type_retrogradation" value="retrogradation" class="custom-control-input" <?= $type === 'retrogradation' ? 'checked' : '' ?>>
+                <label class="custom-control-label text-danger font-weight-bold" for="type_retrogradation"><i class="fas fa-arrow-down mr-1"></i>Rétrogradation</label>
               </div>
               <div class="custom-control custom-radio custom-control-inline">
-                <input type="radio" name="type" id="type_reclassification" value="reclassification" class="custom-control-input" <?= $type === 'reclassification' ? 'checked' : '' ?>>
-                <label class="custom-control-label text-info font-weight-bold" for="type_reclassification"><i class="fas fa-exchange-alt mr-1"></i>Reclassement</label>
+                <input type="radio" name="type" id="type_reclassement" value="reclassement" class="custom-control-input" <?= $type === 'reclassement' ? 'checked' : '' ?>>
+                <label class="custom-control-label text-info font-weight-bold" for="type_reclassement"><i class="fas fa-exchange-alt mr-1"></i>Reclassement</label>
               </div>
             </div>
           </div>

@@ -16,15 +16,15 @@ class MemberPromotionModel extends Model
     ];
 
     public const TYPES = [
-        'promotion'        => 'Promotion',
-        'relegation'       => 'Rétrogradation',
-        'reclassification' => 'Reclassement',
+        'promotion'      => 'Promotion',
+        'retrogradation' => 'Rétrogradation',
+        'reclassement'   => 'Reclassement',
     ];
 
     public const ICONS = [
-        'promotion'        => 'fa-arrow-up',
-        'relegation'       => 'fa-arrow-down',
-        'reclassification' => 'fa-exchange-alt',
+        'promotion'      => 'fa-arrow-up',
+        'retrogradation' => 'fa-arrow-down',
+        'reclassement'   => 'fa-exchange-alt',
     ];
 
     /** Disciplines dans l'ordre des tableaux de catégories (Petit Billard puis Grand Billard). */
@@ -69,7 +69,7 @@ class MemberPromotionModel extends Model
             ->select('p.*, m.last_name, m.first_name, m.frbb_license, m.is_active, m.photo, m.show_photo, m.show_photo_members')
             ->join('members m', 'm.id = p.member_id', 'left')
             ->orderBy('p.season', 'DESC')
-            ->orderBy("FIELD(p.type, 'promotion', 'reclassification', 'relegation')", '', false)
+            ->orderBy("FIELD(p.type, 'promotion', 'reclassement', 'retrogradation')", '', false)
             ->orderBy('m.last_name', 'ASC')
             ->orderBy('m.first_name', 'ASC')
             ->get()->getResultObject();
@@ -88,7 +88,7 @@ class MemberPromotionModel extends Model
             ->select('p.*, m.last_name, m.first_name, m.frbb_license, m.is_active, m.photo, m.show_photo, m.show_photo_members')
             ->join('members m', 'm.id = p.member_id', 'left')
             ->where('p.season', $season)
-            ->orderBy("FIELD(p.type, 'promotion', 'relegation', 'reclassification')", '', false)
+            ->orderBy("FIELD(p.type, 'promotion', 'retrogradation', 'reclassement')", '', false)
             ->orderBy('m.last_name', 'ASC')
             ->orderBy('m.first_name', 'ASC')
             ->get()->getResultObject();
