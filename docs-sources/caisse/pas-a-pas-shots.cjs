@@ -250,6 +250,22 @@ const W = 1194, H = 834;
     await wait(2600);
     await shot('p17_appel', ['#band .bt.called']);
 
+    // Changement de barman : les tickets ouverts reste, le barman entrant reprend la caisse
+    sql("delete from bar_calls");
+    await p.goto(`${BASE}/caisse`, { waitUntil: 'networkidle0' });
+    await tap('#unlock');
+    await tap('#sideTicket [data-go="list"]');
+    await wait(700);
+    await shot('p17a_relais_bouton', ['#list [data-go="handover"]']);
+    await tap('#list [data-go="handover"]');
+    await wait(900);
+    await keys('MAS');
+    await tap('#hoSugg .sg');
+    await wait(300);
+    await shot('p17b_relais_nom', ['#hoSugg .sg', '#btnHandover']);
+    await tap('#btnHandover');
+    await wait(900);
+
     // Clôture : les tickets ouverts sont réglés d'abord
     for (const id of sql("select id from bar_tickets where status = 'open'").split('\n').filter(Boolean)) await api(`tickets/${id}/valider`, { method: 'cash' });
     sql("delete from bar_calls");

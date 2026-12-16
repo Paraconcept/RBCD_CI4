@@ -146,7 +146,7 @@
                         ->get()->getResultObject();
                   ?>
                   <li class="menu-item">
-                    <a href="<?= base_url('documents') ?>">Documents utiles<i class="fas fa-lock-open ms-1" style="font-size:.85em" title="Réservé aux membres connectés"></i></a>
+                    <a href="<?= base_url('documents') ?>">Documents utiles<i class="fas fa-lock-open" style="font-size:.85em;margin:0 .3em 0 .45em" title="Réservé aux membres connectés"></i></a>
                     <ul class="dropdown">
                       <?php foreach ($clubDocs as $cdoc): ?>
                       <li><a href="<?= base_url('documents/' . esc($cdoc->slug)) ?>" target="_blank"><?= esc($cdoc->title) ?><i class="far fa-file-pdf"></i></a></li>
