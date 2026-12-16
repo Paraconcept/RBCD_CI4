@@ -160,7 +160,7 @@
 /* ── Promotions / rétrogradations ── */
 .promo-table { width:100%; border-collapse:collapse; font-size:.88rem; color:#333; border:1px solid #e5e5e5; }
 .promo-table thead th { background:#84252B; color:#fff; font-weight:700; padding:7px 10px; border:none; white-space:nowrap; }
-.promo-table tbody td { padding:7px 10px; border-bottom:1px solid #ececec; vertical-align:middle; }
+.promo-table tbody td { padding:7px 10px; border-bottom:1px solid #ececec; vertical-align:middle; color:#333; font-weight:600; }
 .promo-table tbody tr:nth-child(odd) td { background:#fafafa; }
 .promo-table tbody tr:hover td { background:#fdf3f3; }
 .promo-cat { font-weight:700; }
@@ -401,7 +401,7 @@ $catRow = function(string $label, string $field) use ($categories, $categoryScal
         <thead>
           <tr>
             <th>Saison</th>
-            <th>Discipline</th>
+            <th>Mode de jeu</th>
             <th>Catégorie</th>
             <th class="text-center">Type</th>
           </tr>
