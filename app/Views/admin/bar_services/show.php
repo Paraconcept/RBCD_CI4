@@ -26,7 +26,11 @@ $s   = $summary;
       <div class="col-md-3"><div class="small text-muted">Total encaissé</div><div class="h4 mb-0"><?= $eur($s['total']) ?></div><?= $s['surplus'] > 0 ? '<div class="small text-warning">dont ' . $eur($s['surplus']) . ' d\'arrondis</div>' : '' ?><?= $s['tips'] > 0 ? '<div class="small text-warning">dont ' . $eur($s['tips']) . ' de pourboires SumUp</div>' : '' ?><div class="small text-muted"><?= $s['paid'] ?> ticket(s) payé(s)<?= $s['split'] ? ', dont ' . $s['split'] . ' partagé(s)' : '' ?></div></div>
       <div class="col-md-3"><div class="small text-muted">État</div>
         <?= $service->status === 'open' ? '<span class="badge badge-warning">Ouvert</span>' : '<span class="badge badge-success">Clôturé</span>' ?>
+        <?php if (count($service->shifts) > 1): ?>
+        <div class="small text-muted">Barmen : <?= esc(\App\Models\BarServiceShiftModel::describe($service->shifts)) ?></div>
+        <?php else: ?>
         <div class="small text-muted">Barman : <?= esc(mb_strtoupper((string) $service->bartender_name, 'UTF-8')) ?></div>
+        <?php endif; ?>
       </div>
     </div>
     <?php if ($alerts['removed'] || $alerts['cancelled']): ?>

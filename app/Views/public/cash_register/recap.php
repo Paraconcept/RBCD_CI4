@@ -129,6 +129,9 @@ td, th { vertical-align: top; }
             <table class="kv">
                 <tr><td>Date</td><td class="r"><?= esc($date) ?></td></tr>
                 <tr><td>Ouvert par</td><td class="r"><b><?= esc(mb_strtoupper((string) $service->bartender_name, 'UTF-8')) ?></b> · <?= $fmt($service->opened_at) ?></td></tr>
+                <?php foreach (array_slice($service->shifts, 1) as $sh): ?>
+                <tr><td>Relais</td><td class="r"><b><?= esc((string) $sh->member_name) ?></b> · <?= $fmt($sh->started_at) ?></td></tr>
+                <?php endforeach; ?>
                 <tr><td>Clôturé par</td><td class="r"><b><?= esc(mb_strtoupper((string) ($service->closer_name ?: '—'), 'UTF-8')) ?></b> · <?= $fmt($service->closed_at) ?></td></tr>
                 <?php foreach (['opening_float' => 'Fond de caisse ouverture', 'closing_float' => 'Fond de caisse clôture'] as $col => $label):
                     if ($service->$col === null) continue;

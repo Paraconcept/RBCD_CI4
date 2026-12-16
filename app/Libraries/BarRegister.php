@@ -5,6 +5,7 @@ namespace App\Libraries;
 use App\Models\BarClientModel;
 use App\Models\BarProductModel;
 use App\Models\BarServiceModel;
+use App\Models\BarServiceShiftModel;
 use App\Models\BarTicketLineModel;
 use App\Models\BarTicketModel;
 use App\Models\BarTicketEventModel;
@@ -29,19 +30,21 @@ class BarRegister
 
     private BaseConnection $db;
     private BarServiceModel $services;
+    private BarServiceShiftModel $shifts;
     private BarTicketModel $tickets;
     private BarTicketLineModel $lines;
     private BarTicketPaymentModel $payments;
     private BarClientModel $clients;
     private BarProductModel $products;
     private BarTicketEventModel $events;
-    /** Nom du barman de chaque service, pour le journal */
+    /** Nom du barman en service, pour le journal */
     private array $bartenders = [];
 
     public function __construct()
     {
         $this->db       = db_connect();
         $this->services = new BarServiceModel();
+        $this->shifts   = new BarServiceShiftModel();
         $this->tickets  = new BarTicketModel();
         $this->lines    = new BarTicketLineModel();
         $this->payments = new BarTicketPaymentModel();
@@ -81,6 +84,7 @@ class BarRegister
             throw new BarRegisterException('Déjà ' . BarServiceModel::MAX_PER_DAY . ' services aujourd\'hui : impossible d\'en ouvrir un de plus.');
         }
 
+        $this->db->transStart();
         try {
             $id = $this->services->insert([
                 'service_date'        => $date,
@@ -94,12 +98,54 @@ class BarRegister
                 'opened_at'           => self::now(),
             ]);
         } catch (\Throwable $e) {
+            $id = false;
+        }
+        if (!$id) {
+            $this->db->transRollback();
             // Index unique « un seul service ouvert » : une autre tablette a ouvert un service au même instant
             throw new BarRegisterException('Un service vient d\'être ouvert sur un autre appareil. Rechargez la page.');
         }
+        $this->shifts->insert(['service_id' => (int) $id, 'member_id' => $bartenderId, 'started_at' => self::now()]);
         $this->log((int) $id, 'service_opened', ['detail' => 'Fond de caisse : ' . self::eur($openingFloat)]);
+        $this->db->transComplete();
 
         return $this->services->getWithNames((int) $id);
+    }
+
+    /** Relais en cours de service : le barman sortant part, l'entrant reprend la caisse (tickets ouverts compris). */
+    public function changeBartender(int $serviceId, int $memberId): object
+    {
+        $this->openServiceOrFail($serviceId);
+        if (!$this->db->table('members')->where('id', $memberId)->countAllResults()) {
+            throw new BarRegisterException('Choisissez dans la liste la personne qui prend le relais.');
+        }
+        $current = $this->shifts->current($serviceId);
+        if ($current && (int) $current->member_id === $memberId) {
+            throw new BarRegisterException(($current->member_name ?: 'Cette personne') . ' est déjà au bar : choisissez la personne qui prend le relais.');
+        }
+
+        $now = self::now();
+        $this->db->transStart();
+        if ($current) {
+            $this->shifts->update((int) $current->id, ['ended_at' => $now]);
+        }
+        $this->shifts->insert(['service_id' => $serviceId, 'member_id' => $memberId, 'started_at' => $now]);
+        unset($this->bartenders[$serviceId]);
+        $this->log($serviceId, 'bartender_changed', [
+            'created_at' => $now,
+            'detail'     => ($current && $current->member_name ? $current->member_name : '—') . ' → ' . $this->memberName($memberId),
+        ]);
+        $this->db->transComplete();
+
+        return $this->services->getWithNames($serviceId);
+    }
+
+    /** Barman qui tient la caisse en ce moment (celui qui a ouvert, s'il n'y a pas eu de relais). */
+    public function currentBartenderId(object $service): ?int
+    {
+        $current = $this->shifts->current((int) $service->id);
+        $id = $current ? $current->member_id : $service->bartender_member_id;
+        return $id ? (int) $id : null;
     }
 
     /** Chiffres du service, recalculés à partir des tickets (écran de clôture et récapitulatif). */
@@ -201,7 +247,7 @@ class BarRegister
         $this->services->update($serviceId, [
             'status'              => 'closed',
             'closed_at'           => self::now(),
-            'closed_by_member_id' => $closerId ?: $service->bartender_member_id,
+            'closed_by_member_id' => $closerId ?: $this->currentBartenderId($service),
             'closing_float'       => $closingFloat === null ? null : round($closingFloat, 2),
             'paid_count'          => $s['paid'],
             'cancelled_count'     => $s['cancelled'],
@@ -211,6 +257,7 @@ class BarRegister
             'vat_g_total'         => $s['vat_g'],
             'vat_d_total'         => $s['vat_d'],
         ]);
+        $this->shifts->where('service_id', $serviceId)->where('ended_at', null)->set('ended_at', self::now())->update();
         $closer = $closerId ? $this->memberName($closerId) : null;
         $this->log($serviceId, 'service_closed', [
             'amount' => $s['total'],
@@ -498,7 +545,7 @@ class BarRegister
         return count($methods) === 1 ? $methods[0] : 'mixed';
     }
 
-    /** Annulation tracée ; l'opérateur est le barman du service. */
+    /** Annulation tracée ; l'opérateur est le barman en service. */
     public function cancel(int $ticketId, ?string $reason = null): object
     {
         $ticket  = $this->openTicketOrFail($ticketId);
@@ -509,7 +556,7 @@ class BarRegister
         $this->tickets->update($ticketId, [
             'status'                 => 'cancelled',
             'cancelled_at'           => self::now(),
-            'cancelled_by_member_id' => $service->bartender_member_id,
+            'cancelled_by_member_id' => $this->currentBartenderId($service),
             'cancel_reason'          => $reason !== '' ? mb_substr($reason, 0, 255) : null,
             'updated_at'             => self::now(),
         ]);
@@ -531,8 +578,8 @@ class BarRegister
     private function log(int $serviceId, string $event, array $data = []): void
     {
         if (!array_key_exists($serviceId, $this->bartenders)) {
-            $service = $this->services->getWithNames($serviceId);
-            $this->bartenders[$serviceId] = $service && $service->bartender_name ? mb_strtoupper($service->bartender_name, 'UTF-8') : null;
+            $current = $this->shifts->current($serviceId);
+            $this->bartenders[$serviceId] = $current ? $current->member_name : null;
         }
         $device = ScoreboardDeviceFilter::device();
         $this->events->insert($data + [

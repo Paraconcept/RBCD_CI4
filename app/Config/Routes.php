@@ -151,6 +151,7 @@ $routes->group('caisse', ['filter' => 'scoreboardDevice'], static function ($rou
     $routes->get ('api/clients/verifier',           'Public\CashRegisterController::checkClient');
     $routes->get ('api/barmans',                    'Public\CashRegisterController::bartenders');
     $routes->post('api/service',                    'Public\CashRegisterController::openService');
+    $routes->post('api/service/barman',             'Public\CashRegisterController::changeBartender');
     $routes->get ('api/service/resume',             'Public\CashRegisterController::summary');
     $routes->post('api/service/cloturer',           'Public\CashRegisterController::closeService');
     $routes->get ('api/historique',                 'Public\CashRegisterController::history');

@@ -21,7 +21,7 @@ $late = BarTicketEventModel::LATE_AFTER_MINUTES;
   </div>
   <div class="card-body">
     <div class="row mb-3">
-      <div class="col-md-3"><div class="small text-muted">Barman du service</div><div class="h5 mb-0"><?= esc(mb_strtoupper((string) $service->bartender_name, 'UTF-8')) ?></div></div>
+      <div class="col-md-3"><?php if (count($service->shifts) > 1): ?><div class="small text-muted">Barmen du service</div><?php foreach ($service->shifts as $sh): ?><div class="mb-0"><b><?= esc((string) $sh->member_name) ?></b> <span class="small text-muted"><?= substr((string) $sh->started_at, 11, 5) ?> → <?= $sh->ended_at ? substr((string) $sh->ended_at, 11, 5) : '…' ?></span></div><?php endforeach; ?><?php else: ?><div class="small text-muted">Barman du service</div><div class="h5 mb-0"><?= esc(mb_strtoupper((string) $service->bartender_name, 'UTF-8')) ?></div><?php endif; ?></div>
       <div class="col-md-3"><div class="small text-muted">Retraits tardifs (<?= $late ?> min et plus)</div><div class="h5 mb-0 <?= $a['late'] ? 'text-warning' : '' ?>"><?= $a['late'] ?> <small>(<?= $sign(-$a['late_amount']) ?>)</small></div></div>
       <div class="col-md-3"><div class="small text-muted">Tous les retraits</div><div class="h5 mb-0"><?= $a['removed'] ?> <small>(<?= $sign(-$a['removed_amount']) ?>)</small></div></div>
       <div class="col-md-3"><div class="small text-muted">Tickets annulés</div><div class="h5 mb-0 <?= $a['cancelled'] ? 'text-danger' : '' ?>"><?= $a['cancelled'] ?> <small>(<?= $sign(-$a['cancelled_amount']) ?>)</small></div></div>
@@ -51,7 +51,7 @@ $late = BarTicketEventModel::LATE_AFTER_MINUTES;
         <?php foreach ($events as $e):
             $cls = $e->event === 'line_removed' && $e->late ? 'table-warning'
                 : ($e->event === 'ticket_cancelled' ? 'table-danger'
-                : (in_array($e->event, ['service_opened', 'service_closed'], true) ? 'table-secondary' : ''));
+                : (in_array($e->event, ['service_opened', 'service_closed', 'bartender_changed'], true) ? 'table-secondary' : ''));
         ?>
         <tr class="<?= $cls ?>">
           <td><?= date('d/m/Y', strtotime($e->created_at)) ?></td>
@@ -75,6 +75,8 @@ $late = BarTicketEventModel::LATE_AFTER_MINUTES;
                 <span class="badge badge-danger">Ticket annulé</span> <?= esc($e->detail) ?>
               <?php break; case 'payment_corrected': ?>
                 <span class="badge badge-info">Paiement corrigé</span> <span class="small"><?= esc($e->detail) ?></span>
+              <?php break; case 'bartender_changed': ?>
+                <span class="badge badge-primary">Changement de barman</span> <?= esc($e->detail) ?>
               <?php break; case 'ticket_paid': ?>
                 Payé : <?= esc($e->detail) ?>
               <?php break; default: ?>

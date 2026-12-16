@@ -46,7 +46,7 @@
         mode: null, service: null, tickets: [], current: null, nextNumber: '0001', lastClosed: null,
         cat: C.catalog.length ? C.catalog[0].id : null, clockSkew: 0,
         name: '', bm: '', bmPicked: null, period: null, bartenders: [], accents: false,
-        kb: 'bm', fund: '', cl: '', clPicked: null, closers: [], clFund: '',
+        kb: 'bm', fund: '', cl: '', clPicked: null, closers: [], clFund: '', ho: '', hoPicked: null, hoList: [],
         closedService: null, nextEnvelope: null,
     };
 
@@ -145,6 +145,7 @@
         ticket:  ['left', 'sideTicket'],
         new:     ['kb', 'sideNew'],
         closer:  ['kb', 'sideCloser'],
+        handover: ['kb', 'sideHandover'],
         list:    ['list'],
         history: ['history'],
         close:   ['close'],
@@ -153,7 +154,7 @@
     function setMode(m) {
         if (m !== 'open' && m !== 'close' && !S.service) m = 'open';
         S.mode = m;
-        ['kb', 'sideOpen', 'sideCloser', 'left', 'sideTicket', 'sideNew', 'list', 'history', 'close'].forEach(id => { $(id).hidden = !SCREENS[m].includes(id); });
+        ['kb', 'sideOpen', 'sideCloser', 'sideHandover', 'left', 'sideTicket', 'sideNew', 'list', 'history', 'close'].forEach(id => { $(id).hidden = !SCREENS[m].includes(id); });
         S.accents = false;
         if (m === 'open') enterOpen();
         if (m === 'ticket') { renderCats(); renderGrid(); renderTicket(); }
@@ -162,6 +163,7 @@
         if (m === 'history') loadHistory();
         if (m === 'close') loadClose();
         if (m === 'closer') enterCloser();
+        if (m === 'handover') enterHandover();
     }
 
     document.addEventListener('click', e => {
@@ -245,7 +247,7 @@
     function renderKeys() {
         const closing = S.mode === 'closer';
         $('kbTitle').textContent = numpad() ? (closing ? 'Fond de caisse laissé dans la caisse (en euros)' : 'Fond de caisse compté (en euros)')
-            : S.mode === 'open' ? 'Qui ouvre ?' : closing ? 'Qui clôture ?' : 'Nom du client';
+            : S.mode === 'open' ? 'Qui ouvre ?' : closing ? 'Qui clôture ?' : S.mode === 'handover' ? 'Qui prend le relais ?' : 'Nom du client';
         $('kbTitle').nextElementSibling.textContent = !numpad() ? 'Majuscules uniquement · la recherche ignore les accents'
             : closing ? 'Retire les espèces attendues pour l’enveloppe, puis compte ce qui reste' : 'Compte les billets et les pièces de la caisse, puis encode le total';
         const k = (label, cls = '', act = label) => `<button class="key ${cls}" type="button" data-k="${esc(act)}">${esc(label)}</button>`;
@@ -268,10 +270,11 @@
         const k = b.dataset.k;
         if (numpad()) { typeFund(k); return; }
         if (k === 'ACC') { S.accents = !S.accents; renderKeys(); return; }
-        const field = S.mode === 'open' ? 'bm' : S.mode === 'closer' ? 'cl' : 'name';
+        const field = S.mode === 'open' ? 'bm' : S.mode === 'closer' ? 'cl' : S.mode === 'handover' ? 'ho' : 'name';
         if (k === 'CANCEL') {
             if (S.mode === 'open') { S.bm = ''; S.bmPicked = null; renderBartenders(); }
             else if (S.mode === 'closer') { S.cl = ''; S.clPicked = null; renderClosers(); }
+            else if (S.mode === 'handover') { S.ho = ''; S.hoPicked = null; renderHandover(); }
             else setMode('ticket');
             return;
         }
@@ -282,6 +285,7 @@
         S[field] = v;
         if (S.mode === 'open') { S.bmPicked = null; renderBartenders(); }
         else if (S.mode === 'closer') { S.clPicked = null; renderClosers(); }
+        else if (S.mode === 'handover') { S.hoPicked = null; renderHandover(); }
         else renderName();
     });
 
@@ -962,7 +966,7 @@
     function renderList() {
         const n = S.tickets.length;
         const np = paidTickets.length;
-        $('listSub').textContent = (n ? n + ' ticket' + (n > 1 ? 's' : '') + ' ouvert' + (n > 1 ? 's' : '') : 'Aucun ticket ouvert') +
+        $('listSub').textContent = (S.service && S.service.bartender ? 'Barman : ' + S.service.bartender + ' · ' : '') + (n ? n + ' ticket' + (n > 1 ? 's' : '') + ' ouvert' + (n > 1 ? 's' : '') : 'Aucun ticket ouvert') +
             (np ? ' · ' + np + ' déjà payé' + (np > 1 ? 's' : '') : '') + ' · touche « Ouvrir » pour ajouter des consommations';
         const now = Math.floor(Date.now() / 1000) + S.clockSkew;
         const cards = cardsEl;
@@ -1082,7 +1086,7 @@
 
     $('btnClose').addEventListener('click', () => setMode('closer'));
 
-    // « Qui clôture ? » : celui qui a ouvert est proposé d'office, un autre détenteur de clé peut prendre le relais
+    // « Qui clôture ? » : le barman en service est proposé d'office, un autre détenteur de clé peut clôturer à sa place
     async function enterCloser() {
         S.accents = false;
         S.clPicked = S.service.bartenderId ? { id: S.service.bartenderId, name: S.service.bartender } : null;
@@ -1102,11 +1106,12 @@
     }
 
     function renderClosers() {
-        const opener = S.service ? S.service.bartenderId : null;
+        const current = S.service ? S.service.bartenderId : null;
+        const tag = S.service && S.service.relays ? 'barman en service' : 'a ouvert le service';
         renderPicker({
             box: $('clBox'), found: $('clFound'), sugg: $('clSugg'), text: S.cl, picked: S.clPicked, list: S.closers,
-            active: S.kb === 'cl', isDefault: b => b.id === opener, defaultLabel: 'A ouvert le service :',
-            tag: b => b.id === opener ? 'a ouvert le service' : '',
+            active: S.kb === 'cl', isDefault: b => b.id === current, defaultLabel: cap(tag) + ' :',
+            tag: b => b.id === current ? tag : '',
         });
         const v = renderFundBox(S.clFund, S.kb === 'clFund', $('clFundLabel'), $('clFundBox'), $('clFundFound'), '2 · Fond de caisse laissé dans la caisse');
         $('btnCloseGo').disabled = !S.clPicked || v === null;
@@ -1160,6 +1165,58 @@
         } else {
             setMode('list');
         }
+    });
+
+    // ------------------------------------------------------------------ changement de barman
+
+    // Relais en cours de service : le sortant est connu, l'entrant se choisit comme à l'ouverture
+    async function enterHandover() {
+        S.accents = false;
+        S.ho = '';
+        S.hoPicked = null;
+        S.kb = 'ho';
+        $('hoSvc').textContent = cap(S.service.label) + ' · ouvert à ' + S.service.openedAt;
+        $('hoEnv').textContent = S.service.envelope;
+        $('hoOut').textContent = S.service.bartender || '—';
+        sizeName($('hoOut'), S.service.bartender || '');
+        $('hoOutSince').textContent = S.service.bartender ? 'Au bar depuis ' + S.service.bartenderSince : '';
+        renderKeys();
+        renderHandover();
+        try {
+            S.hoList = (await api('barmans?period=' + S.service.period)).filter(b => b.id !== S.service.bartenderId);
+        } catch (e) { S.hoList = []; }
+        renderHandover();
+    }
+
+    function renderHandover() {
+        renderPicker({
+            box: $('hoBox'), found: $('hoFound'), sugg: $('hoSugg'), text: S.ho, picked: S.hoPicked, list: S.hoList,
+            active: true, isDefault: b => b.planned, defaultLabel: 'Prévu au planning des permanences :',
+            tag: b => b.planned ? 'prévu au planning' : '',
+        });
+        const ok = !!S.hoPicked;
+        $('btnHandover').disabled = !ok;
+        $('btnHandover').innerHTML = 'Prendre le relais<small>' + (ok ? esc((S.service.bartender || '—') + ' → ' + S.hoPicked.name) : 'Choisis ton nom') + '</small>';
+    }
+
+    $('hoSugg').addEventListener('click', e => {
+        const b = e.target.closest('.sg');
+        if (!b) return;
+        S.hoPicked = S.hoList.find(x => x.id === +b.dataset.id) || null;
+        if (S.hoPicked) S.ho = S.hoPicked.name;
+        renderHandover();
+    });
+
+    $('btnHandover').addEventListener('click', async () => {
+        if (!S.hoPicked) return;
+        $('btnHandover').disabled = true;
+        try {
+            const d = await api('service/barman', { member_id: S.hoPicked.id });
+            S.service = d.service;
+            renderHeader();
+            setMode('list');
+            toast(d.service.bartender + ' prend le relais. Bon service !');
+        } catch (e) { renderHandover(); }
     });
 
     // ------------------------------------------------------------------ bandeau des billards (appel du bar)

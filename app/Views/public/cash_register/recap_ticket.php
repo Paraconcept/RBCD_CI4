@@ -118,6 +118,9 @@ td { padding: .7mm 0; vertical-align: top; }
 
     <table class="kv">
         <tr><td>Ouvert par</td><td class="rw"><b><?= esc($upper($service->bartender_name)) ?></b>&nbsp;·&nbsp;<?= $fmt($service->opened_at) ?></td></tr>
+        <?php foreach (array_slice($service->shifts, 1) as $sh): ?>
+        <tr><td>Relais</td><td class="rw"><b><?= esc($upper($sh->member_name)) ?></b>&nbsp;·&nbsp;<?= $fmt($sh->started_at) ?></td></tr>
+        <?php endforeach; ?>
         <tr><td>Clôturé par</td><td class="rw"><b><?= esc($upper($service->closer_name)) ?></b>&nbsp;·&nbsp;<?= $fmt($service->closed_at) ?></td></tr>
         <?php // Fond de caisse compté à l'ouverture → à la clôture ; un montant différent du fond habituel est signalé
         $floats = [];

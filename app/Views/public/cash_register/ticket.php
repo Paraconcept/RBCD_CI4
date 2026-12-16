@@ -87,7 +87,7 @@ td { padding: .6mm 0; vertical-align: top; }
     <div class="rule"></div>
     <table class="small">
         <tr><td>Ouvert à <?= substr((string) $ticket->opened_at, 11, 5) ?></td><td class="r"><?= $ticket->paid_at ? 'Réglé à ' . substr((string) $ticket->paid_at, 11, 5) : '' ?></td></tr>
-        <tr><td>Enveloppe <?= esc($service->envelope_code) ?></td><td class="r"><?= $service->bartender_name ? 'Barman : ' . esc(mb_strtoupper($service->bartender_name, 'UTF-8')) : '' ?></td></tr>
+        <tr><td>Enveloppe <?= esc($service->envelope_code) ?></td><td class="r"><?= $bartender ? 'Barman : ' . esc($bartender) : '' ?></td></tr>
     </table>
     <div class="rule"></div>
     <div class="c small">Merci et à bientôt au RBC Disonais !<br>Justificatif interne du club, ne tient pas lieu de facture.</div>

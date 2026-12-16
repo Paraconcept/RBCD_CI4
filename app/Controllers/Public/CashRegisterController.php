@@ -9,6 +9,7 @@ use App\Models\BarCategoryModel;
 use App\Models\BarClientModel;
 use App\Models\BarProductModel;
 use App\Models\BarServiceModel;
+use App\Models\BarServiceShiftModel;
 use App\Models\BarTicketLineModel;
 use App\Models\BarTicketEventModel;
 use App\Models\BarTicketModel;
@@ -170,6 +171,18 @@ class CashRegisterController extends BaseController
         )]);
     }
 
+    /** Relais : un autre détenteur de clé reprend la caisse, le service et ses tickets ouverts continuent. */
+    public function changeBartender()
+    {
+        $service = $this->services->getOpen();
+        if (!$service) {
+            return $this->fail('Aucun service ouvert.');
+        }
+        return $this->run(fn () => ['service' => $this->serviceJson(
+            $this->register->changeBartender((int) $service->id, (int) $this->input('member_id'))
+        )]);
+    }
+
     public function summary()
     {
         $service = $this->services->getOpen();
@@ -287,8 +300,11 @@ class CashRegisterController extends BaseController
             throw PageNotFoundException::forPageNotFound();
         }
 
+        $shift = BarServiceShiftModel::at((new BarServiceShiftModel())->forService((int) $ticket->service_id), $ticket->paid_at ?? $ticket->opened_at);
+
         return view('public/cash_register/ticket', [
             'ticket'  => $ticket,
+            'bartender' => $shift ? $shift->member_name : null,
             'lines'    => (new BarTicketLineModel())->where('ticket_id', $ticketId)->orderBy('id')->findAll(),
             'payments' => (new BarTicketPaymentModel())->where('ticket_id', $ticketId)->orderBy('id')->findAll(),
             'service' => $this->services->getWithNames((int) $ticket->service_id),
@@ -328,6 +344,9 @@ class CashRegisterController extends BaseController
 
     private function serviceJson(object $s): array
     {
+        $shifts  = (new BarServiceShiftModel())->forService((int) $s->id);
+        $current = $shifts ? end($shifts) : null;
+
         return [
             'id'        => (int) $s->id,
             'date'      => $s->service_date,
@@ -336,8 +355,12 @@ class CashRegisterController extends BaseController
             'envelope'  => $s->envelope_code,
             'expectedFloat' => BarServiceModel::expectedFloat($s),
             'status'    => $s->status,
-            'bartender' => $s->bartender_name ? mb_strtoupper($s->bartender_name, 'UTF-8') : null,
-            'bartenderId' => $s->bartender_member_id ? (int) $s->bartender_member_id : null,
+            // Barman en service (après un relais, ce n'est plus celui qui a ouvert)
+            'bartender' => $current ? $current->member_name : ($s->bartender_name ? mb_strtoupper($s->bartender_name, 'UTF-8') : null),
+            'bartenderId' => $current ? ($current->member_id ? (int) $current->member_id : null) : ($s->bartender_member_id ? (int) $s->bartender_member_id : null),
+            'bartenderSince' => $current ? substr((string) $current->started_at, 11, 5) : substr((string) $s->opened_at, 11, 5),
+            'opener'    => $s->bartender_name ? mb_strtoupper($s->bartender_name, 'UTF-8') : null,
+            'relays'    => max(0, count($shifts) - 1),
             'closer'    => $s->closer_name ? mb_strtoupper($s->closer_name, 'UTF-8') : null,
             'openedAt'  => substr((string) $s->opened_at, 11, 5),
             'closedAt'  => $s->closed_at ? substr((string) $s->closed_at, 11, 5) : null,

@@ -74,6 +74,25 @@ $asset = static fn (string $path): string => base_url($path) . '?v=' . @filemtim
             <button class="btn" type="button" data-go="close">Retour au résumé</button>
         </aside>
 
+        <!-- changement de barman (relais en cours de service) -->
+        <aside class="side open" id="sideHandover" hidden>
+            <div class="nlabel">Changement de barman</div>
+            <div class="svc-card">
+                <div class="d" id="hoSvc"></div>
+                <div class="env"><span>Enveloppe</span><b id="hoEnv"></b></div>
+            </div>
+            <div class="nlabel">Barman sortant</div>
+            <div class="namebox small idle ho-out" id="hoOut"></div>
+            <div class="found" id="hoOutSince"></div>
+            <div class="nlabel">Barman entrant · ton nom</div>
+            <div class="namebox small" id="hoBox"></div>
+            <div class="found" id="hoFound"></div>
+            <div class="sugg" id="hoSugg"></div>
+            <div class="help">Le service continue : même enveloppe, même caisse ; les tickets ouverts passent au barman entrant.</div>
+            <button class="btn primary big" type="button" id="btnHandover" disabled>Prendre le relais</button>
+            <button class="btn" type="button" data-go="list">Retour aux tickets en cours</button>
+        </aside>
+
         <!-- caisse -->
         <section class="left" id="left" hidden>
             <div class="cats" id="cats"></div>
@@ -121,6 +140,7 @@ $asset = static fn (string $path): string => base_url($path) . '?v=' . @filemtim
             <div class="note" id="listNote"><i></i><span>Chaque ticket ouvert doit être réglé ou annulé avant la clôture du service.</span></div>
             <div class="foot">
                 <button class="ghost" type="button" data-go="history"><i class="far fa-list-alt"></i>Historique du service</button>
+                <button class="ghost" type="button" data-go="handover"><i class="fas fa-people-arrows"></i>Changer de barman</button>
                 <button class="ghost" type="button" data-go="close" id="btnGoClose" title="Tous les tickets ouverts doivent être réglés ou annulés"><i class="fas fa-key"></i>Clôturer le service</button>
             </div>
         </section>

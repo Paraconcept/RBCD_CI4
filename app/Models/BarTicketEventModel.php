@@ -21,6 +21,7 @@ class BarTicketEventModel extends Model
     public const EVENTS = [
         'service_opened'    => 'Service ouvert',
         'service_closed'    => 'Service clôturé',
+        'bartender_changed' => 'Changement de barman',
         'ticket_opened'     => 'Ticket ouvert',
         'line_added'        => 'Ajout',
         'line_removed'      => 'Retrait',

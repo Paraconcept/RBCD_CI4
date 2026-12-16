@@ -66,9 +66,14 @@ class BarServiceModel extends Model
         return $this->withNames()->where('s.status', 'open')->get()->getRowObject();
     }
 
+    /** Avec ->shifts : les barmen successifs du service (relais). */
     public function getWithNames(int $id): ?object
     {
-        return $this->withNames()->where('s.id', $id)->get()->getRowObject();
+        $service = $this->withNames()->where('s.id', $id)->get()->getRowObject();
+        if ($service) {
+            $service->shifts = (new BarServiceShiftModel())->forService($id);
+        }
+        return $service;
     }
 
     public function getLastClosed(): ?object
@@ -82,7 +87,12 @@ class BarServiceModel extends Model
         if ($year) {
             $builder->where('YEAR(s.service_date)', $year);
         }
-        return $builder->orderBy('s.service_date', 'DESC')->orderBy('s.number', 'DESC')->get()->getResultObject();
+        $services = $builder->orderBy('s.service_date', 'DESC')->orderBy('s.number', 'DESC')->get()->getResultObject();
+        $shifts   = (new BarServiceShiftModel())->forServices(array_map(static fn ($s) => (int) $s->id, $services));
+        foreach ($services as $s) {
+            $s->shifts = $shifts[(int) $s->id] ?? [];
+        }
+        return $services;
     }
 
     private function withNames()

@@ -47,7 +47,7 @@ $totals = ['cash' => 0.0, 'bc' => 0.0, 'paid' => 0];
           <td data-order="<?= esc($s->service_date) ?>"><?= date('d/m/Y', strtotime($s->service_date)) ?></td>
           <td><?= BarServiceModel::PERIODS[$s->period] ?></td>
           <td><a href="<?= base_url('admin/caisse/services/' . $s->id) ?>"><b><?= esc($s->envelope_code) ?></b></a></td>
-          <td><?= esc(mb_strtoupper((string) $s->bartender_name, 'UTF-8')) ?></td>
+          <td><?= esc(mb_strtoupper((string) $s->bartender_name, 'UTF-8')) ?><?php foreach (array_slice($s->shifts, 1) as $sh): ?><div class="small text-muted" title="Relais en cours de service">→ <?= esc((string) $sh->member_name) ?> à <?= substr((string) $sh->started_at, 11, 5) ?></div><?php endforeach; ?></td>
           <td><?= $open ? '<span class="text-muted">—</span>' : esc(mb_strtoupper((string) ($s->closer_name ?: '—'), 'UTF-8')) ?></td>
           <td class="text-right text-nowrap"><?php foreach (['opening_float', 'closing_float'] as $i => $col): ?><?= $i ? ' / ' : '' ?><?php if ($s->$col === null): ?><span class="text-muted">—</span><?php else: $floatOk = abs((float) $s->$col - BarServiceModel::expectedFloat($s)) < 0.005; ?><span class="<?= $floatOk ? '' : 'text-warning font-weight-bold' ?>" title="<?= $floatOk ? '' : 'Différent de ' . esc($eur(BarServiceModel::expectedFloat($s))) ?>"><?= $eur($s->$col) ?></span><?php endif; ?><?php endforeach; ?></td>
           <td class="text-center"><?= (int) $s->paid_count ?><?= (int) $s->cancelled_count ? ' <span class="text-muted small">(+' . (int) $s->cancelled_count . ' annulé' . ((int) $s->cancelled_count > 1 ? 's' : '') . ')</span>' : '' ?></td>
