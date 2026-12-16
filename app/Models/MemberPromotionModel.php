@@ -81,16 +81,18 @@ class MemberPromotionModel extends Model
         return $grouped;
     }
 
-    /** Entrées d'une saison, dans l'ordre de la légende publique : promotions, rétrogradations, reclassements. */
+    /** Entrées d'une saison groupées par joueur (ordre alphabétique), puis dans l'ordre de la légende publique. */
     public function getBySeason(string $season): array
     {
         return $this->db->table('member_promotions p')
             ->select('p.*, m.last_name, m.first_name, m.frbb_license, m.is_active, m.photo, m.show_photo, m.show_photo_members')
             ->join('members m', 'm.id = p.member_id', 'left')
             ->where('p.season', $season)
-            ->orderBy("FIELD(p.type, 'promotion', 'retrogradation', 'reclassement')", '', false)
             ->orderBy('m.last_name', 'ASC')
             ->orderBy('m.first_name', 'ASC')
+            ->orderBy('p.member_id', 'ASC')
+            ->orderBy("FIELD(p.type, 'promotion', 'retrogradation', 'reclassement')", '', false)
+            ->orderBy('p.game_mode', 'ASC')
             ->get()->getResultObject();
     }
 

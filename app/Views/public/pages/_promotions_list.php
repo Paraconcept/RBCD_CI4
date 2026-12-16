@@ -1,7 +1,7 @@
 <?php
 /**
  * Partial : liste des promotions / rétrogradations / reclassements d'une saison (même présentation que les résultats sportifs).
- * Variables attendues : $rows (array, triées par type), $categoryScale (array)
+ * Variables attendues : $rows (array, triées par joueur), $categoryScale (array)
  */
 use App\Models\MemberPromotionModel;
 
@@ -16,7 +16,7 @@ $catLabel   = static function (string $mode, string $code) use ($categoryScale):
 <ul class="sr-list">
   <?php foreach ($rowsArr as $i => $r): ?>
   <?php
-    $isGroupEnd = ($i === $rowCount - 1) || ($rowsArr[$i + 1]->type !== $r->type);
+    $isGroupEnd = ($i === $rowCount - 1) || ($rowsArr[$i + 1]->member_id !== $r->member_id);
     $name       = mb_strtoupper($r->last_name ?? '?') . ' ' . ($r->first_name ?? '');
     $showPhoto  = $r->photo && ($r->show_photo || ($isLoggedIn && $r->show_photo_members));
     $memberUrl  = $r->is_active ? base_url('club/membres/' . $r->member_id) : null;

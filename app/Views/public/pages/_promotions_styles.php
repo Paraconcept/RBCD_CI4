@@ -10,7 +10,7 @@
 .sr-list { list-style: none; margin: 0; padding: 0; }
 .sr-item { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 1px solid #f0f0f0; transition: background .15s; }
 .sr-item:last-child { border-bottom: none; }
-.sr-item-group-end:not(:last-child) { border-bottom: 2px solid #adb5bd; }
+.sr-item-group-end:not(:last-child) { border-bottom: 3px solid #6c757d; }
 .sr-item:hover { background: #fafafa; }
 .sr-photo {
     flex-shrink: 0; width: 56px; height: 56px; border-radius: 50%; border: 1px solid #84252B;
