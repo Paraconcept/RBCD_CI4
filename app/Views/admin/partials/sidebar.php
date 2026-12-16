@@ -101,6 +101,7 @@
                            || strpos(uri_string(), 'admin/schedule-events') === 0
                            || strpos(uri_string(), 'admin/arbitrage-stats') === 0
                            || strpos(uri_string(), 'admin/sport-results') === 0
+                           || strpos(uri_string(), 'admin/promotions') === 0
                            || strpos(uri_string(), 'admin/cdr') === 0
                            || strpos(uri_string(), 'admin/intm') === 0;
                 $isSbActive = strpos(uri_string(), 'admin/scoreboard') === 0;
@@ -140,6 +141,13 @@
                                class="nav-link <?= strpos(uri_string(), 'admin/sport-results') === 0 ? 'active' : '' ?>">
                                 <i class="far fa-circle nav-icon"></i>
                                 <p>Résultats sportifs</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="<?= base_url('admin/promotions') ?>"
+                               class="nav-link <?= strpos(uri_string(), 'admin/promotions') === 0 ? 'active' : '' ?>">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Promotions / Rétrogradations</p>
                             </a>
                         </li>
                         <!-- Coupe des Régions — niveau 2 -->

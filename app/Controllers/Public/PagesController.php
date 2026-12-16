@@ -119,9 +119,12 @@ class PagesController extends BaseController
         $sportResults  = (new \App\Models\SportResultModel())->getByMember($id, $currentSeason, publishedOnly: true);
         $categories   = null;
         $categoryScale = [];
+        $promotions    = (new \App\Models\MemberPromotionModel())->getByMember($id);
+        if ($member->is_federated || $promotions) {
+            $categoryScale = (new \App\Models\FrbbCategoryModel())->getScale();
+        }
         if ($member->is_federated) {
             $categories    = (new \App\Models\MemberCategoryModel())->getForMember($id);
-            $categoryScale = (new \App\Models\FrbbCategoryModel())->getScale();
         }
 
         return view('public/pages/club_membre', [
@@ -140,6 +143,7 @@ class PagesController extends BaseController
             'currentSeason' => $currentSeason,
             'categories'    => $categories,
             'categoryScale' => $categoryScale,
+            'promotions'    => $promotions,
         ]);
     }
 

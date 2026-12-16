@@ -340,6 +340,14 @@ $routes->group('admin', static function ($routes) {
         $routes->post('sport-results/(:num)/toggle',     'Admin\SportResultsController::toggle/$1');
         $routes->post('sport-results/(:num)/delete',     'Admin\SportResultsController::delete/$1');
 
+        // Promotions / Rétrogradations
+        $routes->get ('promotions',                      'Admin\PromotionsController::index');
+        $routes->get ('promotions/create',               'Admin\PromotionsController::create');
+        $routes->post('promotions',                      'Admin\PromotionsController::store');
+        $routes->get ('promotions/(:num)/edit',          'Admin\PromotionsController::edit/$1');
+        $routes->post('promotions/(:num)/update',        'Admin\PromotionsController::update/$1');
+        $routes->post('promotions/(:num)/delete',        'Admin\PromotionsController::delete/$1');
+
         // Actualités
         $routes->get ('news',                   'Admin\NewsController::index');
         $routes->get ('news/create',            'Admin\NewsController::create');
