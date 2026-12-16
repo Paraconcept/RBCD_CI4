@@ -138,3 +138,7 @@ h2.text-theme-colored2                     { color: #84252B !important; }
     color: #84252B !important;
 }
 
+
+/* Sous-menus Saison et Archives : « Promotions / Rétrogradations » sur une seule ligne */
+.menuzord-menu ul.dropdown.dropdown-wide { min-width: 300px; }
+.menuzord-responsive .menuzord-menu ul.dropdown.dropdown-wide { min-width: 0; }

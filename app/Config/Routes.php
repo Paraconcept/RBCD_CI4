@@ -64,12 +64,13 @@ $routes->get('actualites/(:any)', 'Public\PagesController::newsDetail/$1');
 $routes->get('saison/resultats',             'Public\PagesController::saisonResultats');
 $routes->get('saison/categories',            'Public\PagesController::saisonCategories');
 $routes->get('saison/promotions',            'Public\PagesController::saisonPromotions');
-$routes->get('saison/promotions/(:segment)', 'Public\PagesController::saisonPromotions/$1');
 $routes->get('saison/coupe-des-regions/(:num)', 'Public\PagesController::cdrTeam/$1');
 $routes->get('saison/intm/(:num)',             'Public\PagesController::intmTeam/$1');
 
 // Archives (publiques)
 $routes->get('archives/resultats',    'Public\PagesController::archivesResultats');
+$routes->get('archives/promotions',         'Public\PagesController::archivesPromotions');
+$routes->addRedirect('saison/promotions/(:segment)', 'archives/promotions');
 $routes->get('archives/anciennes-news', 'Public\PagesController::archivesNews');
 $routes->get('galeries',              'Public\GalleriesController::index');
 $routes->get('galeries/(:segment)',   'Public\GalleriesController::show/$1');

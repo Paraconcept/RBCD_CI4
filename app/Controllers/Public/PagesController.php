@@ -268,30 +268,20 @@ class PagesController extends BaseController
         ]);
     }
 
-    public function saisonPromotions(?string $season = null): string
+    public function saisonPromotions(): string
     {
-        $model   = new \App\Models\MemberPromotionModel();
-        $seasons = $model->getSeasons();
-        if (!in_array($season, $seasons, true)) {
-            $season = SAISON_EN_COURS;
-        }
-
-        $grouped = array_fill_keys(array_keys(\App\Models\MemberPromotionModel::TYPES), []);
-        foreach ($model->getBySeason($season) as $r) {
-            $grouped[$r->type][] = $r;
-        }
+        $season = SAISON_EN_COURS;
 
         return view('public/pages/saison_promotions', [
             'title'       => 'Promotions / Rétrogradations ' . $season . ' — RBC Disonais',
             'page_title'  => 'Promotions / Rétrogradations',
             'breadcrumbs' => [
                 ['label' => 'Accueil', 'url' => base_url('/')],
-                ['label' => 'Saison ' . SAISON_EN_COURS, 'url' => '#'],
+                ['label' => 'Saison ' . $season, 'url' => '#'],
                 ['label' => 'Promotions / Rétrogradations'],
             ],
             'season'        => $season,
-            'seasons'       => $seasons,
-            'grouped'       => $grouped,
+            'rows'          => (new \App\Models\MemberPromotionModel())->getBySeason($season),
             'categoryScale' => (new \App\Models\FrbbCategoryModel())->getScale(),
         ]);
     }
@@ -458,6 +448,21 @@ class PagesController extends BaseController
                 ['label' => 'Résultats sportifs'],
             ],
             'bySeasonData' => $bySeasonData,
+        ]);
+    }
+
+    public function archivesPromotions(): string
+    {
+        return view('public/pages/archives_promotions', [
+            'title'       => 'Promotions / Rétrogradations — Archives — RBC Disonais',
+            'page_title'  => 'Promotions / Rétrogradations',
+            'breadcrumbs' => [
+                ['label' => 'Accueil',  'url' => base_url('/')],
+                ['label' => 'Archives', 'url' => '#'],
+                ['label' => 'Promotions / Rétrogradations'],
+            ],
+            'bySeason'      => (new \App\Models\MemberPromotionModel())->getGroupedBySeasonPublic(),
+            'categoryScale' => (new \App\Models\FrbbCategoryModel())->getScale(),
         ]);
     }
 

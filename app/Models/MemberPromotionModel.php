@@ -21,6 +21,12 @@ class MemberPromotionModel extends Model
         'reclassification' => 'Reclassement',
     ];
 
+    public const ICONS = [
+        'promotion'        => 'fa-arrow-up',
+        'relegation'       => 'fa-arrow-down',
+        'reclassification' => 'fa-exchange-alt',
+    ];
+
     /** Disciplines dans l'ordre des tableaux de catégories (Petit Billard puis Grand Billard). */
     public const GAME_MODES = [
         'Petit Billard (2m30)' => [
@@ -40,11 +46,13 @@ class MemberPromotionModel extends Model
         ],
     ];
 
-    public static function gameModeLabel(string $mode): string
+    /** Ex. « 3 Bandes PB », ou en version longue « 3 Bandes — Petit billard ». */
+    public static function gameModeLabel(string $mode, bool $long = false): string
     {
         foreach (self::GAME_MODES as $group => $modes) {
             if (isset($modes[$mode])) {
-                return $modes[$mode] . ' ' . (str_starts_with($group, 'Petit') ? 'PB' : 'GB');
+                $small = str_starts_with($group, 'Petit');
+                return $modes[$mode] . ($long ? ' — ' . ($small ? 'Petit billard' : 'Grand billard') : ' ' . ($small ? 'PB' : 'GB'));
             }
         }
         return $mode;
@@ -58,7 +66,7 @@ class MemberPromotionModel extends Model
     public function getGroupedBySeason(): array
     {
         $rows = $this->db->table('member_promotions p')
-            ->select('p.*, m.last_name, m.first_name, m.frbb_license')
+            ->select('p.*, m.last_name, m.first_name, m.frbb_license, m.is_active, m.photo, m.show_photo, m.show_photo_members')
             ->join('members m', 'm.id = p.member_id', 'left')
             ->orderBy('p.season', 'DESC')
             ->orderBy("FIELD(p.type, 'promotion', 'reclassification', 'relegation')", '', false)
@@ -73,25 +81,26 @@ class MemberPromotionModel extends Model
         return $grouped;
     }
 
+    /** Entrées d'une saison, dans l'ordre de la légende publique : promotions, rétrogradations, reclassements. */
     public function getBySeason(string $season): array
     {
         return $this->db->table('member_promotions p')
-            ->select('p.*, m.last_name, m.first_name, m.gender, m.is_active, m.photo, m.show_photo, m.show_photo_members')
+            ->select('p.*, m.last_name, m.first_name, m.frbb_license, m.is_active, m.photo, m.show_photo, m.show_photo_members')
             ->join('members m', 'm.id = p.member_id', 'left')
             ->where('p.season', $season)
+            ->orderBy("FIELD(p.type, 'promotion', 'relegation', 'reclassification')", '', false)
             ->orderBy('m.last_name', 'ASC')
             ->orderBy('m.first_name', 'ASC')
             ->get()->getResultObject();
     }
 
-    /** Saisons ayant au moins une entrée, plus la saison en cours, de la plus récente à la plus ancienne. */
-    public function getSeasons(): array
+    public function getGroupedBySeasonPublic(): array
     {
-        $seasons = array_column($this->db->query('SELECT DISTINCT season FROM member_promotions')->getResultArray(), 'season');
-        $seasons[] = SAISON_EN_COURS;
-        $seasons = array_unique($seasons);
-        rsort($seasons);
-        return $seasons;
+        $grouped = [];
+        foreach (array_column($this->db->query('SELECT DISTINCT season FROM member_promotions ORDER BY season DESC')->getResultArray(), 'season') as $season) {
+            $grouped[$season] = $this->getBySeason($season);
+        }
+        return $grouped;
     }
 
     public function getByMember(int $memberId): array
