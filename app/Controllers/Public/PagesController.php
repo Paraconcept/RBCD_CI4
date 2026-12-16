@@ -268,6 +268,34 @@ class PagesController extends BaseController
         ]);
     }
 
+    public function saisonPromotions(?string $season = null): string
+    {
+        $model   = new \App\Models\MemberPromotionModel();
+        $seasons = $model->getSeasons();
+        if (!in_array($season, $seasons, true)) {
+            $season = SAISON_EN_COURS;
+        }
+
+        $grouped = array_fill_keys(array_keys(\App\Models\MemberPromotionModel::TYPES), []);
+        foreach ($model->getBySeason($season) as $r) {
+            $grouped[$r->type][] = $r;
+        }
+
+        return view('public/pages/saison_promotions', [
+            'title'       => 'Promotions / Rétrogradations ' . $season . ' — RBC Disonais',
+            'page_title'  => 'Promotions / Rétrogradations',
+            'breadcrumbs' => [
+                ['label' => 'Accueil', 'url' => base_url('/')],
+                ['label' => 'Saison ' . SAISON_EN_COURS, 'url' => '#'],
+                ['label' => 'Promotions / Rétrogradations'],
+            ],
+            'season'        => $season,
+            'seasons'       => $seasons,
+            'grouped'       => $grouped,
+            'categoryScale' => (new \App\Models\FrbbCategoryModel())->getScale(),
+        ]);
+    }
+
     public function saisonResultats(): string
     {
         $season  = ANNEE_1 . '-' . ANNEE_2;

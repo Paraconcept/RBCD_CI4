@@ -276,3 +276,8 @@ a:hover { color: var(--rbcd-primary-dark); }
 .nav-sidebar > .nav-item > .nav-section.active > p > .right {
     color: #fff !important;
 }
+
+/* Libellé de menu sur deux lignes : la 2e ligne s'aligne sous le texte, pas sous l'icône */
+.nav-sidebar .nav-link.nav-link-wrap { display: flex; align-items: baseline; }
+.nav-sidebar .nav-link.nav-link-wrap > .nav-icon { flex-shrink: 0; }
+.nav-sidebar .nav-link.nav-link-wrap > p { white-space: normal; }

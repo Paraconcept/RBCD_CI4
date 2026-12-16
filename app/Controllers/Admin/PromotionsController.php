@@ -113,9 +113,19 @@ class PromotionsController extends BaseController
             'row'         => $row,
             'members'     => $members,
             'seasons'     => $seasons,
-            'catOptions'  => (new FrbbCategoryModel())->getOptionsByGameMode(),
+            'catOptions'  => $this->categoryOptions(),
             'currentCats' => $currentCats,
         ];
+    }
+
+    /** Catégories par discipline : code + points à jouer, ex. ['B3PF' => [['val' => '2A', 'points' => 20], ...]]. */
+    private function categoryOptions(): array
+    {
+        $opts = [];
+        foreach ((new FrbbCategoryModel())->orderBy('id', 'ASC')->findAll() as $r) {
+            $opts[$r->game_mode][] = ['val' => $r->categories, 'points' => (int) $r->points];
+        }
+        return $opts;
     }
 
     private function buildData(): ?array

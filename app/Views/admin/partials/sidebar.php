@@ -145,7 +145,7 @@
                         </li>
                         <li class="nav-item">
                             <a href="<?= base_url('admin/promotions') ?>"
-                               class="nav-link <?= strpos(uri_string(), 'admin/promotions') === 0 ? 'active' : '' ?>">
+                               class="nav-link nav-link-wrap <?= strpos(uri_string(), 'admin/promotions') === 0 ? 'active' : '' ?>">
                                 <i class="far fa-circle nav-icon"></i>
                                 <p>Promotions / Rétrogradations</p>
                             </a>

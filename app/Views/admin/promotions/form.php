@@ -158,11 +158,11 @@ $(function () {
         var opts = (catOptions[mode] || []).slice();
         // Garde une valeur enregistrée absente du barème actuel (ancien code)
         if (selected && !opts.some(function (o) { return o.val === selected; })) {
-            opts.unshift({ val: selected, label: '(valeur existante)' });
+            opts.unshift({ val: selected, points: null });
         }
         var $s = $select.empty().append($('<option>', { value: '', text: mode ? '—' : '— Choisir une discipline —' }));
         opts.forEach(function (o) {
-            $s.append($('<option>', { value: o.val, text: o.val + ' — ' + o.label, selected: o.val === selected }));
+            $s.append($('<option>', { value: o.val, text: o.val + (o.points !== null ? ' — ' + o.points + ' pts' : ' (hors barème)'), selected: o.val === selected }));
         });
     }
 

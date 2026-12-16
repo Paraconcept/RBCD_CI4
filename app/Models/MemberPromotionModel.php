@@ -73,6 +73,27 @@ class MemberPromotionModel extends Model
         return $grouped;
     }
 
+    public function getBySeason(string $season): array
+    {
+        return $this->db->table('member_promotions p')
+            ->select('p.*, m.last_name, m.first_name, m.gender, m.is_active, m.photo, m.show_photo, m.show_photo_members')
+            ->join('members m', 'm.id = p.member_id', 'left')
+            ->where('p.season', $season)
+            ->orderBy('m.last_name', 'ASC')
+            ->orderBy('m.first_name', 'ASC')
+            ->get()->getResultObject();
+    }
+
+    /** Saisons ayant au moins une entrée, plus la saison en cours, de la plus récente à la plus ancienne. */
+    public function getSeasons(): array
+    {
+        $seasons = array_column($this->db->query('SELECT DISTINCT season FROM member_promotions')->getResultArray(), 'season');
+        $seasons[] = SAISON_EN_COURS;
+        $seasons = array_unique($seasons);
+        rsort($seasons);
+        return $seasons;
+    }
+
     public function getByMember(int $memberId): array
     {
         return $this->where('member_id', $memberId)

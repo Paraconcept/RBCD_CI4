@@ -383,6 +383,52 @@ $catRow = function(string $label, string $field) use ($categories, $categoryScal
   </div>
   <?php endif; ?>
 
+  <!-- Promotions / rétrogradations du joueur -->
+  <?php if (!empty($promotions)): ?>
+  <?php
+    $promoCat = function (string $mode, string $code) use ($categoryScale): string {
+        $scale = $categoryScale["{$mode}|{$code}"] ?? null;
+        $label = $scale && $scale->categories_text && str_replace(' ', '', $scale->categories_text) !== $code
+            ? ' <small>(' . esc($scale->categories_text) . ')</small>' : '';
+        return '<span class="promo-cat">' . esc($code) . $label . '</span>';
+    };
+    $promoIcons = ['promotion' => 'fa-arrow-up', 'relegation' => 'fa-arrow-down', 'reclassification' => 'fa-exchange-alt'];
+  ?>
+  <div class="section-card">
+    <div class="section-title"><i class="fas fa-sort-amount-up-alt me-2"></i>Promotions / Rétrogradations</div>
+    <div class="table-responsive">
+      <table class="promo-table">
+        <thead>
+          <tr>
+            <th>Saison</th>
+            <th>Discipline</th>
+            <th>Catégorie</th>
+            <th class="text-center">Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php foreach ($promotions as $p): ?>
+          <tr>
+            <td style="white-space:nowrap"><?= esc($p->season) ?></td>
+            <td><?= esc(\App\Models\MemberPromotionModel::gameModeLabel($p->game_mode)) ?></td>
+            <td>
+              <?= $promoCat($p->game_mode, $p->old_category) ?>
+              <i class="fas fa-long-arrow-alt-right promo-arrow"></i>
+              <?= $promoCat($p->game_mode, $p->new_category) ?>
+            </td>
+            <td class="text-center">
+              <span class="promo-type promo-type-<?= esc($p->type) ?>">
+                <i class="fas <?= $promoIcons[$p->type] ?? 'fa-circle' ?> me-1"></i><?= esc(\App\Models\MemberPromotionModel::TYPES[$p->type] ?? $p->type) ?>
+              </span>
+            </td>
+          </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <?php endif; ?>
+
   <!-- Séparateur -->
   <div class="row mt-20 mb-10">
     <div class="separator">
@@ -504,52 +550,6 @@ $catRow = function(string $label, string $field) use ($categories, $categoryScal
           </ul>
         </div>
       </div>
-    </div>
-  </div>
-  <?php endif; ?>
-
-  <!-- Promotions / rétrogradations du joueur -->
-  <?php if (!empty($promotions)): ?>
-  <?php
-    $promoCat = function (string $mode, string $code) use ($categoryScale): string {
-        $scale = $categoryScale["{$mode}|{$code}"] ?? null;
-        $label = $scale && $scale->categories_text && str_replace(' ', '', $scale->categories_text) !== $code
-            ? ' <small>(' . esc($scale->categories_text) . ')</small>' : '';
-        return '<span class="promo-cat">' . esc($code) . $label . '</span>';
-    };
-    $promoIcons = ['promotion' => 'fa-arrow-up', 'relegation' => 'fa-arrow-down', 'reclassification' => 'fa-exchange-alt'];
-  ?>
-  <div class="section-card">
-    <div class="section-title"><i class="fas fa-sort-amount-up-alt me-2"></i>Promotions / Rétrogradations</div>
-    <div class="table-responsive">
-      <table class="promo-table">
-        <thead>
-          <tr>
-            <th>Saison</th>
-            <th>Discipline</th>
-            <th>Catégorie</th>
-            <th class="text-center">Type</th>
-          </tr>
-        </thead>
-        <tbody>
-          <?php foreach ($promotions as $p): ?>
-          <tr>
-            <td style="white-space:nowrap"><?= esc($p->season) ?></td>
-            <td><?= esc(\App\Models\MemberPromotionModel::gameModeLabel($p->game_mode)) ?></td>
-            <td>
-              <?= $promoCat($p->game_mode, $p->old_category) ?>
-              <i class="fas fa-long-arrow-alt-right promo-arrow"></i>
-              <?= $promoCat($p->game_mode, $p->new_category) ?>
-            </td>
-            <td class="text-center">
-              <span class="promo-type promo-type-<?= esc($p->type) ?>">
-                <i class="fas <?= $promoIcons[$p->type] ?? 'fa-circle' ?> me-1"></i><?= esc(\App\Models\MemberPromotionModel::TYPES[$p->type] ?? $p->type) ?>
-              </span>
-            </td>
-          </tr>
-          <?php endforeach; ?>
-        </tbody>
-      </table>
     </div>
   </div>
   <?php endif; ?>
