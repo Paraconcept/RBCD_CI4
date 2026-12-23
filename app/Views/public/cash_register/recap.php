@@ -165,9 +165,7 @@ td, th { vertical-align: top; }
                 <?php if ($s['surplus'] > 0 || $s['tips'] > 0): ?>
                 <tr class="sum"><td>Total encaissé</td><td class="r"><?= $eur($s['total']) ?></td></tr>
                 <?php endif; ?>
-                <tr><td>21 % B (bar)</td><td class="r"><?= $eur($s['vat_b']) ?></td></tr>
-                <tr><td>21 % G (gougouilles)</td><td class="r"><?= $eur($s['vat_g']) ?></td></tr>
-                <tr><td>21 % D (divers)</td><td class="r"><?= $eur($s['vat_d']) ?></td></tr>
+                <tr><td>Ventes soumises à la TVA 21 %</td><td class="r"><?= $eur($s['vat_b'] + $s['vat_g'] + $s['vat_d']) ?></td></tr>
             </table>
         </td>
         <td style="width:31%">

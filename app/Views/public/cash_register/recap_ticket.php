@@ -166,11 +166,9 @@ td { padding: .7mm 0; vertical-align: top; }
     </div>
     <div class="rule"></div>
 
-    <div class="h">Ventilation TVA des ventes</div>
+    <div class="h">TVA des ventes</div>
     <table>
-        <?php // Les gougouilles (G) sont comptées avec le bar : deux lignes seulement sur le ticket ?>
-        <tr><td>21 % B (bar)</td><td class="r"><?= $eur($s['vat_b'] + $s['vat_g']) ?></td></tr>
-        <tr><td>21 % D (divers)</td><td class="r"><?= $eur($s['vat_d']) ?></td></tr>
+        <tr><td>Ventes à 21 %</td><td class="r"><?= $eur($s['vat_b'] + $s['vat_g'] + $s['vat_d']) ?></td></tr>
     </table>
     <div class="rule"></div>
 

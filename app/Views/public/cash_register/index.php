@@ -170,7 +170,7 @@ $asset = static fn (string $path): string => base_url($path) . '?v=' . @filemtim
                     <div class="pm-row"><div><b>Bancontact (SumUp)</b><small id="cBcN"></small></div><span class="v" id="cBc"></span></div>
                     <div class="pm-row" id="cSurRow" hidden><div><b>dont arrondis</b><small>parts payées en plus des tickets, en faveur du club</small></div><span class="v" id="cSur"></span></div>
                     <div class="pm-row" id="cTipRow" hidden><div><b>dont pourboires SumUp</b><small>ajoutés par les clients sur le terminal, en faveur du club</small></div><span class="v" id="cTip"></span></div>
-                    <div class="pm-row"><div><b>TVA 21 % B (bar) · G (gougouilles) · D (divers)</b><small>Pour l'encodage de l'enveloppe</small></div><span class="v" id="cVat" style="font-size:1.05rem"></span></div>
+                    <div class="pm-row"><div><b>Ventes soumises à la TVA 21 %</b><small>Pour l'encodage de l'enveloppe</small></div><span class="v" id="cVat" style="font-size:1.05rem"></span></div>
                 </div>
                 <div></div>
                 <div class="note" id="cNote"><i></i><span></span></div>

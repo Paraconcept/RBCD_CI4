@@ -183,7 +183,8 @@ class BarCatalogController extends BaseController
         return [
             'name'      => $name,
             'price'     => round((float) $price, 2),
-            'vat_group' => in_array($this->request->getPost('vat_group'), ['G', 'D'], true) ? $this->request->getPost('vat_group') : 'B',
+            // Tout est à 21 % : le groupe B/G/D n'est conservé que pour les anciens tickets
+            'vat_group' => 'B',
             'position'  => $position,
         ];
     }
