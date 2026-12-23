@@ -244,6 +244,9 @@ $routes->group('admin', static function ($routes) {
         $routes->get ('caisse/services/(:num)/journal',            'Admin\BarServicesController::journal/$1');
         $routes->post('caisse/tickets/(:num)/paiement',            'Admin\BarServicesController::correctPayment/$1');
         $routes->get ('caisse/stocks',                             'Admin\BarStockController::index');
+        $routes->get ('caisse/exports',                            'Admin\BarExportsController::index');
+        $routes->get ('caisse/exports/week/(pdf|xls)',             'Admin\BarExportsController::week/$1');
+        $routes->get ('caisse/exports/month/(pdf|xls)',            'Admin\BarExportsController::month/$1');
         $routes->get ('caisse/parametres',                         'Admin\BarSettingsController::index');
         $routes->post('caisse/parametres',                         'Admin\BarSettingsController::save');
         $routes->post('caisse/parametres/fond',                    'Admin\BarSettingsController::saveFloat');
