@@ -119,8 +119,8 @@
 
 /* Surlignage du membre connecté */
 .me-highlight { background:#fff59d; border-radius:3px; padding:0 3px; font-weight:700; }
-.btn-calendar { border:0; background:none; padding:0 4px; cursor:pointer; line-height:1; vertical-align:middle; }
-.btn-calendar img { height:22px; width:auto; display:block; }
+.btn-calendar { border:0; background:none; padding:0 4px; cursor:pointer; line-height:1; vertical-align:middle; flex-shrink:0; }
+.btn-calendar img { height:22px; width:25px; max-width:none; display:block; }
 
 /* Fonce les text-muted dans le header jour (labels bar) */
 .day-card-header .text-muted { color:#555 !important; }
