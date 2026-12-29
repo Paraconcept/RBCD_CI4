@@ -119,7 +119,8 @@
 
 /* Surlignage du membre connecté */
 .me-highlight { background:#fff59d; border-radius:3px; padding:0 3px; font-weight:700; }
-.btn-calendar { border:0; background:none; padding:0 4px; color:#0d6efd; cursor:pointer; }
+.btn-calendar { border:0; background:none; padding:0 4px; cursor:pointer; line-height:1; vertical-align:middle; }
+.btn-calendar img { height:22px; width:auto; display:block; }
 
 /* Fonce les text-muted dans le header jour (labels bar) */
 .day-card-header .text-muted { color:#555 !important; }
@@ -218,7 +219,7 @@ $calendarIcon = static function (string $type, int $id, ?\App\Libraries\Calendar
     return '<button type="button" class="btn-calendar" title="Ajouter à mon agenda" aria-label="Ajouter à mon agenda"'
         . ' data-google="' . esc($event->googleUrl(), 'attr') . '"'
         . ' data-ics="' . esc(base_url("tableau/agenda/{$type}/{$id}"), 'attr') . '">'
-        . '<i class="far fa-calendar-plus"></i></button>';
+        . '<img src="' . base_url('assets/images/btn-agenda.png') . '" alt=""></button>';
 };
 ?>
 
@@ -684,7 +685,7 @@ function calendarBlock(cal) {
 function calendarIcon(cal) {
     if (!cal) return '';
     return `<button type="button" class="btn-calendar" title="Ajouter à mon agenda" aria-label="Ajouter à mon agenda"
-                data-google="${cal.google.replace(/&/g, '&amp;')}" data-ics="${cal.ics}"><i class="far fa-calendar-plus"></i></button>`;
+                data-google="${cal.google.replace(/&/g, '&amp;')}" data-ics="${cal.ics}"><img src="<?= base_url('assets/images/btn-agenda.png') ?>" alt=""></button>`;
 }
 
 document.addEventListener('click', e => {
