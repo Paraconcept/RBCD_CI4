@@ -85,7 +85,7 @@ class CashRegisterController extends BaseController
     public function state()
     {
         $service = $this->services->getOpen();
-        $data    = ['nowTs' => time(), 'service' => null, 'tickets' => [], 'nextNumber' => $this->nextNumberPreview()];
+        $data    = ['nowTs' => time(), 'service' => null, 'tickets' => [], 'nextNumber' => $this->nextNumberPreview($service)];
 
         if ($service) {
             $data['service'] = $this->serviceJson($service);
@@ -337,9 +337,9 @@ class CashRegisterController extends BaseController
         return $this->response->setStatusCode(422)->setJSON(['error' => $message]);
     }
 
-    private function nextNumberPreview(): string
+    private function nextNumberPreview(?object $service): string
     {
-        return BarTicketModel::formatNumber($this->tickets->nextNumber(false));
+        return BarTicketModel::formatNumber($this->tickets->nextNumber((int) substr($service->service_date ?? date('Y-m-d'), 0, 4), false));
     }
 
     private function serviceJson(object $s): array

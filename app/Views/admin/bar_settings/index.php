@@ -15,13 +15,13 @@ use App\Models\BarTicketModel; ?>
   <div class="card-body">
     <p class="text-muted">
       Pour continuer la numérotation des tickets papier, indiquez le numéro que doit porter le <b>premier ticket</b> de la caisse.
-      Les numéros se suivent ensuite sans trou. Un numéro déjà utilisé n'est jamais réattribué : si vous indiquez un numéro
+      Les numéros se suivent ensuite sans trou et <b>repartent à 0001 chaque 1er janvier</b>. Un numéro déjà utilisé n'est jamais réattribué : si vous indiquez un numéro
       plus petit que le dernier ticket, la caisse continue simplement après celui-ci.
     </p>
 
     <table class="table table-sm table-bordered mb-4" style="max-width:420px">
       <tbody>
-        <tr><th class="bg-light" style="width:60%">Dernier ticket enregistré</th><td class="text-right"><?= $last ? 'n° ' . BarTicketModel::formatNumber($last) : '<span class="text-muted">aucun</span>' ?></td></tr>
+        <tr><th class="bg-light" style="width:60%">Dernier ticket de <?= $year ?></th><td class="text-right"><?= $last ? 'n° ' . BarTicketModel::formatNumber($last) : '<span class="text-muted">aucun</span>' ?></td></tr>
         <tr><th class="bg-light">Prochain ticket</th><td class="text-right"><b class="text-primary" style="font-size:1.15rem">n° <?= BarTicketModel::formatNumber($next) ?></b></td></tr>
       </tbody>
     </table>
@@ -33,7 +33,7 @@ use App\Models\BarTicketModel; ?>
              value="<?= esc(old('ticket_start', BarTicketModel::formatNumber((int) $start))) ?>" title="Un nombre entier, par exemple 0001" required>
       <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i>Enregistrer</button>
     </form>
-    <small class="text-muted d-block mt-2">Le changement vaut pour le prochain ticket créé à la caisse, même pendant un service en cours.</small>
+    <small class="text-muted d-block mt-2">Le changement vaut pour l'année <?= $year ?> seulement, dès le prochain ticket créé à la caisse, même pendant un service en cours.</small>
   </div>
 </div>
 

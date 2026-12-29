@@ -333,7 +333,7 @@ class BarRegister
     /** Ouvre un ticket au nom d'un client existant ($clientId) ou d'un nouveau client ($name). */
     public function createTicket(int $serviceId, ?int $clientId, ?string $name = null): object
     {
-        $this->openServiceOrFail($serviceId);
+        $service = $this->openServiceOrFail($serviceId);
 
         if ($clientId) {
             $client = $this->clients->find($clientId);
@@ -348,9 +348,11 @@ class BarRegister
 
         $now = self::now();
         $this->db->transStart();
-        $number = $this->tickets->nextNumber();
+        $year   = (int) substr($service->service_date, 0, 4);
+        $number = $this->tickets->nextNumber($year);
         $id = $this->tickets->insert([
-            'number'     => $number,
+            'number'      => $number,
+            'ticket_year' => $year,
             'service_id' => $serviceId,
             'client_id'  => $client->id,
             'status'     => 'open',

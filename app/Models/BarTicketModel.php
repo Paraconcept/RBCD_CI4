@@ -10,7 +10,7 @@ class BarTicketModel extends Model
     protected $primaryKey    = 'id';
     protected $returnType    = 'object';
     protected $allowedFields = [
-        'number', 'service_id', 'client_id', 'status', 'payment_method', 'total',
+        'number', 'ticket_year', 'service_id', 'client_id', 'status', 'payment_method', 'total',
         'opened_at', 'paid_at', 'payment_corrected_at', 'payment_corrected_by_member_id', 'cancelled_at', 'cancelled_by_member_id', 'cancel_reason', 'updated_at',
     ];
 
@@ -41,29 +41,34 @@ class BarTicketModel extends Model
             ->get()->getRowObject();
     }
 
-    /** Numéro suivant, sans trou : à appeler dans la transaction qui insère le ticket. */
-    /** Réglage Admin › Caisse › Paramètres : numéro du premier ticket, pour suivre les tickets papier. */
-    public const START_SETTING = 'bar_ticket_start';
+    /** Réglage Admin › Caisse › Paramètres : numéro du premier ticket, pour suivre les tickets papier. Ne vaut que pour l'année où il a été saisi. */
+    public const START_SETTING      = 'bar_ticket_start';
+    public const START_YEAR_SETTING = 'bar_ticket_start_year';
 
-    public static function startNumber(): int
+    public static function startNumber(int $year): int
     {
-        return max(1, (int) (new SiteSettingModel())->getSetting(self::START_SETTING, 1));
+        $settings = new SiteSettingModel();
+        if ((int) $settings->getSetting(self::START_YEAR_SETTING, 0) !== $year) {
+            return 1;
+        }
+        return max(1, (int) $settings->getSetting(self::START_SETTING, 1));
     }
 
-    /** Dernier numéro attribué (0 s'il n'y a encore aucun ticket). */
-    public function lastNumber(): int
+    /** Dernier numéro attribué dans l'année (0 s'il n'y a encore aucun ticket). */
+    public function lastNumber(int $year): int
     {
-        $row = $this->db->query('SELECT MAX(number) AS n FROM bar_tickets')->getRowArray();
+        $row = $this->db->query('SELECT MAX(number) AS n FROM bar_tickets WHERE ticket_year = ?', [$year])->getRowArray();
         return (int) ($row['n'] ?? 0);
     }
 
     /**
-     * Le numéro de départ ne peut jamais faire reculer la numérotation : un numéro déjà utilisé n'est pas réattribué.
+     * Numéro suivant de l'année, sans trou. La suite repart à 1 chaque année.
+     * Le numéro de départ ne peut jamais la faire reculer : un numéro déjà utilisé n'est pas réattribué.
      * $lock : à l'intérieur de la transaction qui crée le ticket, pour que deux appareils n'obtiennent pas le même numéro.
      */
-    public function nextNumber(bool $lock = true): int
+    public function nextNumber(int $year, bool $lock = true): int
     {
-        $row = $this->db->query('SELECT MAX(number) AS n FROM bar_tickets' . ($lock ? ' FOR UPDATE' : ''))->getRowArray();
-        return max((int) ($row['n'] ?? 0) + 1, self::startNumber());
+        $row = $this->db->query('SELECT MAX(number) AS n FROM bar_tickets WHERE ticket_year = ?' . ($lock ? ' FOR UPDATE' : ''), [$year])->getRowArray();
+        return max((int) ($row['n'] ?? 0) + 1, self::startNumber($year));
     }
 }

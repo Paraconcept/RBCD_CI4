@@ -19,13 +19,15 @@ class BarSettingsController extends BaseController
     public function index(): string
     {
         $tickets = new BarTicketModel();
+        $year    = $this->ticketYear();
 
         return view('admin/bar_settings/index', [
             'title'       => 'Caisse — Paramètres',
             'breadcrumbs' => [['title' => 'Caisse'], ['title' => 'Paramètres']],
-            'start'       => BarTicketModel::startNumber(),
-            'last'        => $tickets->lastNumber(),
-            'next'        => $tickets->nextNumber(false),
+            'start'       => BarTicketModel::startNumber($year),
+            'last'        => $tickets->lastNumber($year),
+            'next'        => $tickets->nextNumber($year, false),
+            'year'        => $year,
             'showImages'  => BarProductModel::showImages(),
             'float'       => BarServiceModel::openingFloat(),
             'openService' => (new BarServiceModel())->getOpen(),
@@ -40,17 +42,27 @@ class BarSettingsController extends BaseController
         }
 
         $start = (int) $raw;
-        (new SiteSettingModel())->setSetting(BarTicketModel::START_SETTING, $start);
+        $year     = $this->ticketYear();
+        $settings = new SiteSettingModel();
+        $settings->setSetting(BarTicketModel::START_SETTING, $start);
+        $settings->setSetting(BarTicketModel::START_YEAR_SETTING, $year);
 
         $tickets = new BarTicketModel();
-        $last    = $tickets->lastNumber();
-        $next    = BarTicketModel::formatNumber($tickets->nextNumber(false));
+        $last    = $tickets->lastNumber($year);
+        $next    = BarTicketModel::formatNumber($tickets->nextNumber($year, false));
         if ($start <= $last) {
             return redirect()->to(base_url('admin/caisse/parametres'))->with('warning',
                 'Enregistré, mais les numéros jusqu\'à ' . BarTicketModel::formatNumber($last) . ' sont déjà utilisés : le prochain ticket sera le n° ' . $next . '.');
         }
 
         return redirect()->to(base_url('admin/caisse/parametres'))->with('success', 'Enregistré : le prochain ticket sera le n° ' . $next . '.');
+    }
+
+    /** Année de la numérotation en cours : celle du service ouvert, sinon l'année civile. */
+    private function ticketYear(): int
+    {
+        $open = (new BarServiceModel())->getOpen();
+        return (int) substr($open->service_date ?? date('Y-m-d'), 0, 4);
     }
 
     public function saveFloat()
