@@ -186,21 +186,23 @@ $hasContent = !empty($dayEncounters) || $barAm || $barSoir;
             <span class="ml-2 text-muted" style="font-size:.8rem">— pas de rencontre</span>
         <?php endif; ?>
         <div class="ml-auto d-flex align-items-center" style="gap:.5rem">
-            <span class="text-muted" style="font-size:.75rem">Bar AM :</span>
+            <span class="text-muted" style="font-size:.75rem">Bar <?= \App\Libraries\CalendarEvent::barPeriodName($date, 'am') ?> :</span>
             <?php if ($barAm): ?>
                 <span class="badge badge-success"><?= esc($barAm->last_name) ?> <?= esc(member_initials($barAm->first_name)) ?></span>
                 <button class="btn btn-xs btn-danger btn-bar-cancel" data-id="<?= $barAm->id ?>"><i class="fas fa-times"></i></button>
             <?php else: ?>
                 <span class="badge badge-info btn-bar-assign" style="cursor:pointer"
-                      data-date="<?= $date ?>" data-period="am">libre</span>
+                      data-date="<?= $date ?>" data-period="am"
+                      data-label="Bar <?= \App\Libraries\CalendarEvent::barPeriodName($date, 'am') ?>">libre</span>
             <?php endif; ?>
-            <span class="text-muted ml-2" style="font-size:.75rem">Bar soir :</span>
+            <span class="text-muted ml-2" style="font-size:.75rem">Bar <?= \App\Libraries\CalendarEvent::barPeriodName($date, 'soir') ?> :</span>
             <?php if ($barSoir): ?>
                 <span class="badge badge-success"><?= esc($barSoir->last_name) ?> <?= esc(member_initials($barSoir->first_name)) ?></span>
                 <button class="btn btn-xs btn-danger btn-bar-cancel" data-id="<?= $barSoir->id ?>"><i class="fas fa-times"></i></button>
             <?php else: ?>
                 <span class="badge badge-info btn-bar-assign" style="cursor:pointer"
-                      data-date="<?= $date ?>" data-period="soir">libre</span>
+                      data-date="<?= $date ?>" data-period="soir"
+                      data-label="Bar <?= \App\Libraries\CalendarEvent::barPeriodName($date, 'soir') ?>">libre</span>
             <?php endif; ?>
         </div>
     </div>
@@ -676,7 +678,7 @@ document.querySelectorAll('.btn-bar-cancel').forEach(bindBarCancel);
 // ── Assigner barman ──
 document.querySelectorAll('.btn-bar-assign').forEach(badge => {
     badge.addEventListener('click', function() {
-        const periodLabel = this.dataset.period === 'am' ? 'Bar après-midi' : 'Bar soirée';
+        const periodLabel = this.dataset.label;
         document.getElementById('modalBarDate').value   = this.dataset.date;
         document.getElementById('modalBarPeriod').value = this.dataset.period;
         document.getElementById('modalBarLabel').textContent = periodLabel;

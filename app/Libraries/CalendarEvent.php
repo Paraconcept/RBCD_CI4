@@ -27,7 +27,7 @@ class CalendarEvent
         return self::match('marqueur', 'Marqueur', $encounter, $memberId);
     }
 
-    /** Null quand le créneau n'a pas d'horaire d'ouverture (samedi, lundi et jeudi en journée). */
+    /** Null quand le créneau n'a pas d'horaire d'ouverture (samedi soir, lundi et jeudi en journée). */
     public static function bar(string $date, string $period, int $memberId): ?self
     {
         $hours = self::barHours($date, $period);
@@ -45,17 +45,33 @@ class CalendarEvent
         );
     }
 
+    /** Le dimanche, le club ferme le soir : le second créneau (« soir » en base) est celui de l'après-midi. */
+    public static function barPeriodName(string $date, string $period): string
+    {
+        $isSunday = (new \DateTime($date))->format('N') === '7';
+
+        if ($period === 'soir') {
+            return $isSunday ? 'après-midi' : 'soirée';
+        }
+
+        return $isSunday ? 'matin' : 'après-midi';
+    }
+
     /** @return array{0:string,1:string}|null */
     public static function barHours(string $date, string $period): ?array
     {
         $day = (int) (new \DateTime($date))->format('N');
 
         if ($period === 'soir') {
-            return $day <= 5 ? ['19:30', '23:00'] : null;
+            return match (true) {
+                $day <= 5  => ['19:30', '23:00'],
+                $day === 7 => ['14:00', '18:00'],
+                default    => null,
+            };
         }
 
         return match ($day) {
-            2, 3, 5 => ['14:00', '18:00'],
+            2, 3, 5, 6 => ['14:00', '18:00'],
             7       => ['10:00', '13:00'],
             default => null,
         };

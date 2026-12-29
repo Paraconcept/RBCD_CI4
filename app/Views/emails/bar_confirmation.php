@@ -43,7 +43,7 @@
 
       <div class="detail-box">
         <p><strong>Date :</strong> <?= $dateStr ?></p>
-        <p><strong>Période :</strong> <?= $period === 'soir' ? 'Soirée' : ($dt->format('N') === '7' ? 'Matin' : 'Après-midi') ?></p>
+        <p><strong>Période :</strong> <?= ucfirst(\App\Libraries\CalendarEvent::barPeriodName($date, $period)) ?></p>
         <?php if ($hours = \App\Libraries\CalendarEvent::barHours($date, $period)): ?>
           <p><strong>Horaire :</strong> <?= str_replace(':', 'h', $hours[0] . ' — ' . $hours[1]) ?></p>
         <?php endif; ?>

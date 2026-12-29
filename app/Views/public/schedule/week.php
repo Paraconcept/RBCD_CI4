@@ -282,7 +282,8 @@ $barSoir      = $barByDate[$date]['soir'] ?? null;
 $isActive     = !empty($activeDates[$date]);
 $dayLabel     = frDay($date, $frDays, $frMonths);
 $isSunday     = (int)(new \DateTime($date))->format('N') === 7;
-$barAmLabel   = $isSunday ? 'Bar matin' : 'Bar après-midi';
+$barAmLabel   = 'Bar ' . \App\Libraries\CalendarEvent::barPeriodName($date, 'am');
+$barSoirLabel = 'Bar ' . \App\Libraries\CalendarEvent::barPeriodName($date, 'soir');
 ?>
 
 <div class="day-card">
@@ -312,7 +313,7 @@ $barAmLabel   = $isSunday ? 'Bar matin' : 'Bar après-midi';
                 </div>
             </div>
             <div class="bar-slot ms-sm-4">
-                <span class="text-muted">Bar soirée :</span>
+                <span class="text-muted"><?= $barSoirLabel ?> :</span>
                 <div class="bar-slot-value">
                     <?php if ($barSoir): ?>
                         <?php $isMyBar = $isLogged && $barSoir->member_id == $currentMemberId; ?>
@@ -323,9 +324,9 @@ $barAmLabel   = $isSunday ? 'Bar matin' : 'Bar après-midi';
                     <?php elseif ($isLogged): ?>
                         <button class="btn btn-info btn-sm btn-bar-signup" data-date="<?= $date ?>" data-period="soir"
                                 data-date-label="<?= esc($dayLabel) ?>"
-                                data-period-label="en soirée"
+                                data-period-label="<?= $isSunday ? "l'après-midi" : 'en soirée' ?>"
                                 data-bs-toggle="tooltip" data-bs-html="true"
-                                title="S'inscrire au bar<br>en soirée">
+                                title="S'inscrire au bar<br><?= $isSunday ? "l'après-midi" : 'en soirée' ?>">
                             <i class="fas fa-user-plus"></i>
                         </button>
                     <?php else: ?>
