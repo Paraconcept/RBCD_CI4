@@ -43,8 +43,18 @@
 
       <div class="detail-box">
         <p><strong>Date :</strong> <?= $dateStr ?></p>
-        <p><strong>Période :</strong> <?= $period === 'am' ? 'Après-midi' : 'Soirée' ?></p>
+        <p><strong>Période :</strong> <?= $period === 'soir' ? 'Soirée' : ($dt->format('N') === '7' ? 'Matin' : 'Après-midi') ?></p>
+        <?php if ($hours = \App\Libraries\CalendarEvent::barHours($date, $period)): ?>
+          <p><strong>Horaire :</strong> <?= str_replace(':', 'h', $hours[0] . ' — ' . $hours[1]) ?></p>
+        <?php endif; ?>
       </div>
+
+      <?php if (!empty($googleUrl)): ?>
+        <p><strong>Ajouter à ton agenda :</strong><br>
+          <a href="<?= esc($googleUrl) ?>">Google Agenda</a><br>
+          Calendrier Apple (iPhone, iPad, Mac) : ouvre la pièce jointe <em>rendez-vous.ics</em>.
+        </p>
+      <?php endif; ?>
 
       <p>En cas d'empêchement, merci de prendre contact avec ton DS :<br>
         📧 <a href="mailto:ds@rbcd.be">ds@rbcd.be</a> &nbsp;|&nbsp; 📞 0499&nbsp;/&nbsp;26&nbsp;73&nbsp;82

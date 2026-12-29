@@ -119,6 +119,7 @@
 
 /* Surlignage du membre connecté */
 .me-highlight { background:#fff59d; border-radius:3px; padding:0 3px; font-weight:700; }
+.btn-calendar { border:0; background:none; padding:0 4px; color:#0d6efd; cursor:pointer; }
 
 /* Fonce les text-muted dans le header jour (labels bar) */
 .day-card-header .text-muted { color:#555 !important; }
@@ -207,6 +208,18 @@ while ($swDt <= $swEnd) {
     ];
     $swDt->modify('+1 week');
 }
+
+// Icône « ajouter à mon agenda » derrière son propre nom, pour les rendez-vous à venir
+$today        = $nowDt->format('Y-m-d');
+$calendarIcon = static function (string $type, int $id, ?\App\Libraries\CalendarEvent $event): string {
+    if (!$event) {
+        return '';
+    }
+    return '<button type="button" class="btn-calendar" title="Ajouter à mon agenda" aria-label="Ajouter à mon agenda"'
+        . ' data-google="' . esc($event->googleUrl(), 'attr') . '"'
+        . ' data-ics="' . esc(base_url("tableau/agenda/{$type}/{$id}"), 'attr') . '">'
+        . '<i class="far fa-calendar-plus"></i></button>';
+};
 ?>
 
 <!-- Navigation semaine -->
@@ -271,6 +284,9 @@ $barAmLabel   = $isSunday ? 'Bar matin' : 'Bar après-midi';
             <?php if ($barAm): ?>
                 <?php $isMyBar = $isLogged && $barAm->member_id == $currentMemberId; ?>
                 <span class="bar-slot-taken <?= $isMyBar ? 'me-highlight' : '' ?>"><?= esc($barAm->last_name) ?> <?= esc(member_initials($barAm->first_name)) ?>.</span>
+                <?php if ($isMyBar && $date >= $today): ?>
+                    <?= $calendarIcon('bar', (int) $barAm->id, \App\Libraries\CalendarEvent::bar($date, 'am', $currentMemberId)) ?>
+                <?php endif; ?>
             <?php elseif ($isLogged): ?>
                 <button class="btn btn-info btn-sm btn-bar-signup" data-date="<?= $date ?>" data-period="am"
                         data-date-label="<?= esc($dayLabel) ?>"
@@ -286,6 +302,9 @@ $barAmLabel   = $isSunday ? 'Bar matin' : 'Bar après-midi';
             <?php if ($barSoir): ?>
                 <?php $isMyBar = $isLogged && $barSoir->member_id == $currentMemberId; ?>
                 <span class="bar-slot-taken <?= $isMyBar ? 'me-highlight' : '' ?>"><?= esc($barSoir->last_name) ?> <?= esc(member_initials($barSoir->first_name)) ?>.</span>
+                <?php if ($isMyBar && $date >= $today): ?>
+                    <?= $calendarIcon('bar', (int) $barSoir->id, \App\Libraries\CalendarEvent::bar($date, 'soir', $currentMemberId)) ?>
+                <?php endif; ?>
             <?php elseif ($isLogged): ?>
                 <button class="btn btn-info btn-sm btn-bar-signup" data-date="<?= $date ?>" data-period="soir"
                         data-date-label="<?= esc($dayLabel) ?>"
@@ -420,6 +439,9 @@ $barAmLabel   = $isSunday ? 'Bar matin' : 'Bar après-midi';
                             <div class="arb-row" data-mrq-id="<?= $mrq->id ?>">
                                 <span class="arb-label">Marqueur :</span>
                                 <span class="arb-name <?= $isMe ? 'me-highlight' : '' ?>"><?= $mrqName ?></span>
+                                <?php if ($isMe && $date >= $today): ?>
+                                    <?= $calendarIcon('marqueur', (int) $mrq->id, \App\Libraries\CalendarEvent::marqueur($enc, $currentMemberId)) ?>
+                                <?php endif; ?>
                                 <?php if ($mrq->round): ?>
                                     <i class="far fa-clock arb-rounds"
                                        data-bs-toggle="tooltip" data-bs-html="true"
@@ -455,6 +477,9 @@ $barAmLabel   = $isSunday ? 'Bar matin' : 'Bar après-midi';
                                 ?>
                                 <div class="arb-row" data-arb-id="<?= $arb->id ?>">
                                     <span class="arb-name <?= $isMe ? 'me-highlight' : '' ?>"><?= $arbName ?></span>
+                                    <?php if ($isMe && (!$isConv || $arb->confirmed) && $date >= $today): ?>
+                                        <?= $calendarIcon('arbitrage', (int) $arb->id, \App\Libraries\CalendarEvent::arbitrage($enc, $currentMemberId)) ?>
+                                    <?php endif; ?>
                                     <?php if ($arb->round): ?>
                                         <i class="far fa-clock arb-rounds"
                                            data-bs-toggle="tooltip" data-bs-html="true"
@@ -499,6 +524,9 @@ $barAmLabel   = $isSunday ? 'Bar matin' : 'Bar après-midi';
                                     <div class="arb-row" data-arb-id="<?= $arb->id ?>">
                                         <span class="arb-label">Arbitrage :</span>
                                         <span class="arb-name <?= $isMe ? 'me-highlight' : '' ?>"><?= $arbName ?></span>
+                                        <?php if ($isMe && (!$isConv || $arb->confirmed) && $date >= $today): ?>
+                                            <?= $calendarIcon('arbitrage', (int) $arb->id, \App\Libraries\CalendarEvent::arbitrage($enc, $currentMemberId)) ?>
+                                        <?php endif; ?>
                                         <?php if ($isMe && $isConv && !$arb->confirmed): ?>
                                             <button class="btn-confirm btn-arb-confirm" data-encounter="<?= $enc->id ?>">
                                                 <i class="fas fa-check me-1"></i>Confirmer
@@ -643,6 +671,33 @@ function postJson(url, body) {
     }).then(r => r.json());
 }
 
+// ── Agenda ──
+function calendarButtons(cal) {
+    return `<a class="btn btn-outline-primary m-1" href="${cal.google}" target="_blank" rel="noopener"><i class="fab fa-google me-1"></i>Google Agenda</a>
+            <a class="btn btn-outline-dark m-1" href="${cal.ics}"><i class="fab fa-apple me-1"></i>Calendrier Apple</a>`;
+}
+
+function calendarBlock(cal) {
+    return cal ? `<br>📅 Ajouter ce rendez-vous à ton agenda ?<div class="mt-2 mb-3">${calendarButtons(cal)}</div>` : '<br>';
+}
+
+function calendarIcon(cal) {
+    if (!cal) return '';
+    return `<button type="button" class="btn-calendar" title="Ajouter à mon agenda" aria-label="Ajouter à mon agenda"
+                data-google="${cal.google.replace(/&/g, '&amp;')}" data-ics="${cal.ics}"><i class="far fa-calendar-plus"></i></button>`;
+}
+
+document.addEventListener('click', e => {
+    const icon = e.target.closest('.btn-calendar');
+    if (!icon) return;
+    Swal.fire({
+        title: 'Ajouter à mon agenda',
+        html: calendarButtons(icon.dataset),
+        showConfirmButton: false,
+        showCloseButton: true,
+    });
+});
+
 // ── Arbitrage : s'inscrire ──
 document.querySelectorAll('.btn-arb-signup').forEach(bindArbSignup);
 
@@ -731,6 +786,7 @@ function doSignup(encId, round, btn) {
             const newRow = `
                 <div class="arb-row" data-arb-id="${data.arb_id}">
                     <span class="arb-name me-highlight">${data.name}</span>
+                    ${calendarIcon(data.calendar)}
                     ${roundTip}
                     <span class="badge-confirmed" data-bs-toggle="tooltip" title="Confirmé"><i class="fas fa-check"></i></span>
                 </div>`;
@@ -744,6 +800,7 @@ function doSignup(encId, round, btn) {
                 <div class="arb-row" data-arb-id="${data.arb_id}">
                     <span class="arb-label">Arbitrage :</span>
                     <span class="arb-name me-highlight">${data.name}</span>
+                    ${calendarIcon(data.calendar)}
                     <span class="badge-confirmed" data-bs-toggle="tooltip" title="Confirmé"><i class="fas fa-check"></i></span>
                 </div>`;
             list.insertAdjacentHTML('beforeend', newRow);
@@ -758,7 +815,7 @@ function doSignup(encId, round, btn) {
             title: 'Inscription enregistrée !',
             html: `Tu viens bien de t'inscrire à l'<strong>arbitrage</strong> le <strong>${dateLabel}</strong>${compLine}.<br><br>
                    📧 Tu as reçu un email de confirmation.<br>
-                   📅 N'oublie pas de noter cette date dans ton agenda !<br><br>
+                   ${calendarBlock(data.calendar)}
                    <em>On compte désormais sur toi !</em>`,
             confirmButtonText: 'OK',
             customClass: { confirmButton: 'btn btn-success' },
@@ -774,14 +831,18 @@ document.querySelectorAll('.btn-arb-confirm').forEach(btn => {
         postJson(`<?= base_url('tableau/arbitrage/') ?>${encId}/confirm`, {})
         .then(data => {
             if (!data.success) return Swal.fire('Erreur', data.message, 'error');
-            const row = this.closest('.arb-row') || document.getElementById(`arb-normal-${encId}`);
-            const convBadge = row.querySelector('.badge-conv');
-            const confirmBtn = row.querySelector('.btn-arb-confirm');
-            if (convBadge) {
-                convBadge.outerHTML = '<span class="badge-confirmed" data-bs-toggle="tooltip" title="Confirmé"><i class="fas fa-check"></i></span>';
-                initTooltips(row);
-            }
-            if (confirmBtn) confirmBtn.remove();
+            const row = this.closest('.arb-row');
+            row.querySelector('.badge-pending')?.remove();
+            this.outerHTML = `${calendarIcon(data.calendar)}<span class="badge-confirmed" data-bs-toggle="tooltip" title="Confirmé"><i class="fas fa-check"></i></span>`;
+            initTooltips(row);
+            Swal.fire({
+                icon: 'success',
+                title: 'Présence confirmée !',
+                html: calendarBlock(data.calendar),
+                confirmButtonText: 'Fermer',
+                customClass: { confirmButton: 'btn btn-success' },
+                buttonsStyling: false,
+            });
         });
     });
 });
@@ -838,6 +899,7 @@ function bindMrqSignup(btn) {
                     <div class="arb-row" data-mrq-id="${data.mrq_id}">
                         <span class="arb-label">Marqueur :</span>
                         <span class="arb-name me-highlight">${data.name}</span>
+                        ${calendarIcon(data.calendar)}
                         ${roundTip}
                     </div>`);
                 initTooltips(list.lastElementChild);
@@ -850,7 +912,7 @@ function bindMrqSignup(btn) {
                     title: 'Inscription enregistrée !',
                     html: `Tu viens bien de t'inscrire comme <strong>marqueur</strong> le <strong>${dl}</strong>${cp}.<br><br>
                            📧 Tu as reçu un email de confirmation.<br>
-                           📅 N'oublie pas de noter cette date dans ton agenda !<br><br>
+                           ${calendarBlock(data.calendar)}
                            <em>On compte désormais sur toi !</em>`,
                     confirmButtonText: 'OK',
                     customClass: { confirmButton: 'btn btn-warning' },
@@ -885,15 +947,15 @@ function bindBarSignup(btn) {
             postJson('<?= base_url('tableau/bar/signup') ?>', {date, period})
             .then(data => {
                 if (!data.success) return Swal.fire('Erreur', data.message, 'error');
-                self.outerHTML = `<span class="bar-slot-taken">${data.name}</span>`;
+                self.outerHTML = `<span class="bar-slot-taken me-highlight">${data.name}</span> ${calendarIcon(data.calendar)}`;
 
-                const periodLabel2 = period === 'am' ? 'Après-midi' : 'Soirée';
+                const periodLabel2 = periodLabel.charAt(0).toUpperCase() + periodLabel.slice(1);
                 Swal.fire({
                     icon: 'success',
                     title: 'Inscription enregistrée !',
                     html: `Tu viens bien de t'inscrire au <strong>bar</strong> le <strong>${dateLabel}</strong> — ${periodLabel2}.<br><br>
                            📧 Tu as reçu un email de confirmation.<br>
-                           📅 N'oublie pas de noter cette date dans ton agenda !<br><br>
+                           ${calendarBlock(data.calendar)}
                            <em>On compte désormais sur toi !</em>`,
                     confirmButtonText: 'OK',
                     customClass: { confirmButton: 'btn btn-info' },

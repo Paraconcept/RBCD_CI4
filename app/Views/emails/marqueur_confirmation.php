@@ -50,6 +50,13 @@
         <p><strong>Lieu :</strong> À domicile (Dison)</p>
       </div>
 
+      <?php if (!empty($googleUrl)): ?>
+        <p><strong>Ajouter à ton agenda :</strong><br>
+          <a href="<?= esc($googleUrl) ?>">Google Agenda</a><br>
+          Calendrier Apple (iPhone, iPad, Mac) : ouvre la pièce jointe <em>rendez-vous.ics</em>.
+        </p>
+      <?php endif; ?>
+
       <p>En cas d'empêchement, merci de prendre contact avec ton DS :<br>
         📧 <a href="mailto:ds@rbcd.be">ds@rbcd.be</a> &nbsp;|&nbsp; 📞 0499&nbsp;/&nbsp;26&nbsp;73&nbsp;82
       </p>

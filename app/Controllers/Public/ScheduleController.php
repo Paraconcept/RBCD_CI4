@@ -3,6 +3,7 @@
 namespace App\Controllers\Public;
 
 use App\Controllers\BaseController;
+use App\Libraries\CalendarEvent;
 use App\Models\ScheduleEncounterModel;
 use App\Models\ScheduleArbitrageModel;
 use App\Models\ScheduleBarDutyModel;
@@ -147,6 +148,7 @@ class ScheduleController extends BaseController
             'match_date'   => $encounter->match_date,
             'match_time'   => $encounter->match_time,
             'competition'  => $encounter->competition ?? '',
+            'calendar'     => $this->calendarLinks(CalendarEvent::arbitrage($encounter, $memberId), 'arbitrage', (int) $arbId),
         ]);
     }
 
@@ -186,7 +188,14 @@ class ScheduleController extends BaseController
             'confirmed_at' => date('Y-m-d H:i:s'),
         ]);
 
-        return $this->response->setJSON(['success' => true]);
+        $encounter = $this->encounters->find($encounterId);
+
+        return $this->response->setJSON([
+            'success'  => true,
+            'calendar' => $encounter
+                ? $this->calendarLinks(CalendarEvent::arbitrage($encounter, $memberId), 'arbitrage', (int) $existing->id)
+                : null,
+        ]);
     }
 
     public function signupBar()
@@ -219,11 +228,13 @@ class ScheduleController extends BaseController
             ->get()->getRowObject();
 
         $this->sendBarConfirmation($memberId, $date, $period);
+        $event = CalendarEvent::bar($date, $period, $memberId);
 
         return $this->response->setJSON([
             'success' => true,
             'id'      => $id,
             'name'    => $duty->last_name . ' ' . member_initials($duty->first_name),
+            'calendar' => $event ? $this->calendarLinks($event, 'bar', (int) $id) : null,
         ]);
     }
 
@@ -282,7 +293,48 @@ class ScheduleController extends BaseController
             'match_date'  => $encounter->match_date,
             'match_time'  => $encounter->match_time,
             'competition' => $encounter->competition ?? '',
+            'calendar'    => $this->calendarLinks(CalendarEvent::marqueur($encounter, $memberId), 'marqueur', (int) $id),
         ]);
+    }
+
+    /** Fichier .ics : uniquement pour sa propre inscription. */
+    public function calendarFile(string $type, int $id)
+    {
+        $memberId = (int) session()->get('member_id');
+        $model    = match ($type) {
+            'arbitrage' => $this->arbitrage,
+            'marqueur'  => $this->marqueurs,
+            'bar'       => $this->barDuties,
+        };
+
+        $row = $model->find($id);
+        if (!$row || (int) $row->member_id !== $memberId) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        if ($type === 'bar') {
+            $event = CalendarEvent::bar($row->duty_date, $row->period, $memberId);
+        } else {
+            $encounter = $this->encounters->find($row->encounter_id);
+            $event     = $encounter ? CalendarEvent::$type($encounter, $memberId) : null;
+        }
+
+        if (!$event) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        return $this->response
+            ->setHeader('Content-Type', 'text/calendar; charset=utf-8')
+            ->setHeader('Content-Disposition', 'inline; filename="rbcd-' . $type . '.ics"')
+            ->setBody($event->ics());
+    }
+
+    private function calendarLinks(CalendarEvent $event, string $type, int $id): array
+    {
+        return [
+            'google' => $event->googleUrl(),
+            'ics'    => base_url("tableau/agenda/{$type}/{$id}"),
+        ];
     }
 
     private function sendMarqueurConfirmation(int $memberId, object $encounter): void
@@ -292,13 +344,16 @@ class ScheduleController extends BaseController
             return;
         }
 
+        $event    = CalendarEvent::marqueur($encounter, $memberId);
         $emailLib = \Config\Services::email();
         $emailLib->setTo($member->email);
         $emailLib->setSubject('RBC Disonais — Confirmation d\'inscription comme marqueur');
         $emailLib->setMessage(view('emails/marqueur_confirmation', [
             'member'    => $member,
             'encounter' => $encounter,
+            'googleUrl' => $event->googleUrl(),
         ]));
+        $emailLib->attach($event->ics(), 'attachment', 'rendez-vous.ics', 'text/calendar');
         $emailLib->send();
     }
 
@@ -309,14 +364,17 @@ class ScheduleController extends BaseController
             return;
         }
 
+        $event    = CalendarEvent::arbitrage($encounter, $memberId);
         $emailLib = \Config\Services::email();
         $emailLib->setTo($member->email);
         $emailLib->setSubject('RBC Disonais — Confirmation d\'inscription à l\'arbitrage');
         $emailLib->setMessage(view('emails/arbitrage_confirmation', [
             'member'    => $member,
             'encounter' => $encounter,
+            'googleUrl' => $event->googleUrl(),
             'round'     => $round,
         ]));
+        $emailLib->attach($event->ics(), 'attachment', 'rendez-vous.ics', 'text/calendar');
         $emailLib->send();
     }
 
@@ -327,14 +385,19 @@ class ScheduleController extends BaseController
             return;
         }
 
+        $event    = CalendarEvent::bar($date, $period, $memberId);
         $emailLib = \Config\Services::email();
         $emailLib->setTo($member->email);
         $emailLib->setSubject('RBC Disonais — Confirmation de permanence au bar');
         $emailLib->setMessage(view('emails/bar_confirmation', [
             'member' => $member,
             'date'   => $date,
-            'period' => $period,
+            'period'    => $period,
+            'googleUrl' => $event?->googleUrl(),
         ]));
+        if ($event) {
+            $emailLib->attach($event->ics(), 'attachment', 'rendez-vous.ics', 'text/calendar');
+        }
         $emailLib->send();
     }
 

@@ -41,6 +41,7 @@ $routes->group('tableau', ['filter' => 'publicAuth'], static function ($routes) 
     $routes->post('marqueur/(:num)/signup',   'Public\ScheduleController::signupMarqueur/$1');
     $routes->post('bar/signup',               'Public\ScheduleController::signupBar');
     $routes->post('bar/(:num)/cancel',        'Public\ScheduleController::cancelBar/$1');
+    $routes->get ('agenda/(arbitrage|marqueur|bar)/(:num)', 'Public\ScheduleController::calendarFile/$1/$2');
 });
 
 // Site public
