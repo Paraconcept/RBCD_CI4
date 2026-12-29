@@ -108,6 +108,14 @@
 
 /* Bar */
 .bar-slots { display:flex; align-items:center; gap:.5rem; font-size:.83rem; }
+.bar-slot, .bar-slot-value { display:flex; align-items:center; gap:.5rem; }
+/* En portrait : la date seule sur sa ligne, puis chaque libellé au-dessus de son bouton ou nom */
+@media (max-width:575px) {
+    .day-card-header { flex-direction:column; align-items:stretch; gap:.4rem; }
+    .bar-slots { align-items:flex-start; }
+    .bar-slot { flex:1; flex-direction:column; gap:.3rem; text-align:center; }
+    .bar-slot-value { justify-content:center; min-height:2.5rem; }
+}
 .bar-slot-taken  { font-weight:600; color:#198754; }
 .bar-slot-free   { color:#666; font-style:italic; }
 
@@ -281,42 +289,50 @@ $barAmLabel   = $isSunday ? 'Bar matin' : 'Bar après-midi';
     <div class="day-card-header">
         <span><?= esc($dayLabel) ?></span>
         <div class="bar-slots">
-            <span class="text-muted"><?= $barAmLabel ?> :</span>
-            <?php if ($barAm): ?>
-                <?php $isMyBar = $isLogged && $barAm->member_id == $currentMemberId; ?>
-                <span class="bar-slot-taken <?= $isMyBar ? 'me-highlight' : '' ?>"><?= esc($barAm->last_name) ?> <?= esc(member_initials($barAm->first_name)) ?>.</span>
-                <?php if ($isMyBar && $date >= $today): ?>
-                    <?= $calendarIcon('bar', (int) $barAm->id, \App\Libraries\CalendarEvent::bar($date, 'am', $currentMemberId)) ?>
-                <?php endif; ?>
-            <?php elseif ($isLogged): ?>
-                <button class="btn btn-info btn-sm btn-bar-signup" data-date="<?= $date ?>" data-period="am"
-                        data-date-label="<?= esc($dayLabel) ?>"
-                        data-period-label="<?= $isSunday ? 'le matin' : "l'après-midi" ?>"
-                        data-bs-toggle="tooltip" data-bs-html="true"
-                        title="S'inscrire au bar<br><?= $isSunday ? 'le matin' : "l'après-midi" ?>">
-                    <i class="fas fa-user-plus"></i>
-                </button>
-            <?php else: ?>
-                <span class="bar-slot-free">libre</span>
-            <?php endif; ?>
-            <span class="text-muted ms-4">Bar soirée :</span>
-            <?php if ($barSoir): ?>
-                <?php $isMyBar = $isLogged && $barSoir->member_id == $currentMemberId; ?>
-                <span class="bar-slot-taken <?= $isMyBar ? 'me-highlight' : '' ?>"><?= esc($barSoir->last_name) ?> <?= esc(member_initials($barSoir->first_name)) ?>.</span>
-                <?php if ($isMyBar && $date >= $today): ?>
-                    <?= $calendarIcon('bar', (int) $barSoir->id, \App\Libraries\CalendarEvent::bar($date, 'soir', $currentMemberId)) ?>
-                <?php endif; ?>
-            <?php elseif ($isLogged): ?>
-                <button class="btn btn-info btn-sm btn-bar-signup" data-date="<?= $date ?>" data-period="soir"
-                        data-date-label="<?= esc($dayLabel) ?>"
-                        data-period-label="en soirée"
-                        data-bs-toggle="tooltip" data-bs-html="true"
-                        title="S'inscrire au bar<br>en soirée">
-                    <i class="fas fa-user-plus"></i>
-                </button>
-            <?php else: ?>
-                <span class="bar-slot-free">libre</span>
-            <?php endif; ?>
+            <div class="bar-slot">
+                <span class="text-muted"><?= $barAmLabel ?> :</span>
+                <div class="bar-slot-value">
+                    <?php if ($barAm): ?>
+                        <?php $isMyBar = $isLogged && $barAm->member_id == $currentMemberId; ?>
+                        <span class="bar-slot-taken <?= $isMyBar ? 'me-highlight' : '' ?>"><?= esc($barAm->last_name) ?> <?= esc(member_initials($barAm->first_name)) ?></span>
+                        <?php if ($isMyBar && $date >= $today): ?>
+                            <?= $calendarIcon('bar', (int) $barAm->id, \App\Libraries\CalendarEvent::bar($date, 'am', $currentMemberId)) ?>
+                        <?php endif; ?>
+                    <?php elseif ($isLogged): ?>
+                        <button class="btn btn-info btn-sm btn-bar-signup" data-date="<?= $date ?>" data-period="am"
+                                data-date-label="<?= esc($dayLabel) ?>"
+                                data-period-label="<?= $isSunday ? 'le matin' : "l'après-midi" ?>"
+                                data-bs-toggle="tooltip" data-bs-html="true"
+                                title="S'inscrire au bar<br><?= $isSunday ? 'le matin' : "l'après-midi" ?>">
+                            <i class="fas fa-user-plus"></i>
+                        </button>
+                    <?php else: ?>
+                        <span class="bar-slot-free">libre</span>
+                    <?php endif; ?>
+                </div>
+            </div>
+            <div class="bar-slot ms-sm-4">
+                <span class="text-muted">Bar soirée :</span>
+                <div class="bar-slot-value">
+                    <?php if ($barSoir): ?>
+                        <?php $isMyBar = $isLogged && $barSoir->member_id == $currentMemberId; ?>
+                        <span class="bar-slot-taken <?= $isMyBar ? 'me-highlight' : '' ?>"><?= esc($barSoir->last_name) ?> <?= esc(member_initials($barSoir->first_name)) ?></span>
+                        <?php if ($isMyBar && $date >= $today): ?>
+                            <?= $calendarIcon('bar', (int) $barSoir->id, \App\Libraries\CalendarEvent::bar($date, 'soir', $currentMemberId)) ?>
+                        <?php endif; ?>
+                    <?php elseif ($isLogged): ?>
+                        <button class="btn btn-info btn-sm btn-bar-signup" data-date="<?= $date ?>" data-period="soir"
+                                data-date-label="<?= esc($dayLabel) ?>"
+                                data-period-label="en soirée"
+                                data-bs-toggle="tooltip" data-bs-html="true"
+                                title="S'inscrire au bar<br>en soirée">
+                            <i class="fas fa-user-plus"></i>
+                        </button>
+                    <?php else: ?>
+                        <span class="bar-slot-free">libre</span>
+                    <?php endif; ?>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -435,7 +451,7 @@ $barAmLabel   = $isSunday ? 'Bar matin' : 'Bar après-midi';
                             <?php foreach ($enc->marqueurRows as $mrq): ?>
                             <?php
                             $isMe    = $isLogged && $mrq->member_id == $currentMemberId;
-                            $mrqName = esc($mrq->last_name) . ' ' . esc(member_initials($mrq->first_name)) . '.';
+                            $mrqName = esc($mrq->last_name) . ' ' . esc(member_initials($mrq->first_name));
                             ?>
                             <div class="arb-row" data-mrq-id="<?= $mrq->id ?>">
                                 <span class="arb-label">Marqueur :</span>
@@ -474,7 +490,7 @@ $barAmLabel   = $isSunday ? 'Bar matin' : 'Bar après-midi';
                                 $isMe   = $isLogged && $arb->member_id == $currentMemberId;
                                 $isConv = $arb->assignment_type === 'designated';
                                 $roundTip = $arb->round ? decodeTours($arb->round) : '';
-                                $arbName  = esc($arb->last_name) . ' ' . esc(member_initials($arb->first_name)) . '.';
+                                $arbName  = esc($arb->last_name) . ' ' . esc(member_initials($arb->first_name));
                                 ?>
                                 <div class="arb-row" data-arb-id="<?= $arb->id ?>">
                                     <span class="arb-name <?= $isMe ? 'me-highlight' : '' ?>"><?= $arbName ?></span>
@@ -520,7 +536,7 @@ $barAmLabel   = $isSunday ? 'Bar matin' : 'Bar après-midi';
                                     <?php
                                     $isMe   = $isLogged && $arb->member_id == $currentMemberId;
                                     $isConv = $arb->assignment_type === 'designated';
-                                    $arbName = esc($arb->last_name) . ' ' . esc(member_initials($arb->first_name)) . '.';
+                                    $arbName = esc($arb->last_name) . ' ' . esc(member_initials($arb->first_name));
                                     ?>
                                     <div class="arb-row" data-arb-id="<?= $arb->id ?>">
                                         <span class="arb-label">Arbitrage :</span>

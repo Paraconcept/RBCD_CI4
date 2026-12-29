@@ -188,7 +188,7 @@ $hasContent = !empty($dayEncounters) || $barAm || $barSoir;
         <div class="ml-auto d-flex align-items-center" style="gap:.5rem">
             <span class="text-muted" style="font-size:.75rem">Bar AM :</span>
             <?php if ($barAm): ?>
-                <span class="badge badge-success"><?= esc($barAm->last_name) ?> <?= esc(member_initials($barAm->first_name)) ?>.</span>
+                <span class="badge badge-success"><?= esc($barAm->last_name) ?> <?= esc(member_initials($barAm->first_name)) ?></span>
                 <button class="btn btn-xs btn-danger btn-bar-cancel" data-id="<?= $barAm->id ?>"><i class="fas fa-times"></i></button>
             <?php else: ?>
                 <span class="badge badge-info btn-bar-assign" style="cursor:pointer"
@@ -196,7 +196,7 @@ $hasContent = !empty($dayEncounters) || $barAm || $barSoir;
             <?php endif; ?>
             <span class="text-muted ml-2" style="font-size:.75rem">Bar soir :</span>
             <?php if ($barSoir): ?>
-                <span class="badge badge-success"><?= esc($barSoir->last_name) ?> <?= esc(member_initials($barSoir->first_name)) ?>.</span>
+                <span class="badge badge-success"><?= esc($barSoir->last_name) ?> <?= esc(member_initials($barSoir->first_name)) ?></span>
                 <button class="btn btn-xs btn-danger btn-bar-cancel" data-id="<?= $barSoir->id ?>"><i class="fas fa-times"></i></button>
             <?php else: ?>
                 <span class="badge badge-info btn-bar-assign" style="cursor:pointer"
@@ -339,7 +339,7 @@ $hasContent = !empty($dayEncounters) || $barAm || $barSoir;
                         <div class="arb-list" id="mrq-list-<?= $enc->id ?>">
                             <?php foreach ($enc->marqueurRows as $mrq): ?>
                             <div class="arb-item" data-mrq-id="<?= $mrq->id ?>">
-                                <span class="arb-name"><?= esc($mrq->last_name) ?> <?= esc(member_initials($mrq->first_name)) ?>.</span>
+                                <span class="arb-name"><?= esc($mrq->last_name) ?> <?= esc(member_initials($mrq->first_name)) ?></span>
                                 <?php if ($mrq->round): ?>
                                     <i class="far fa-clock arb-rounds" data-toggle="tooltip" title="<?= esc(decodeTours($mrq->round)) ?>"></i>
                                 <?php endif; ?>
@@ -362,7 +362,7 @@ $hasContent = !empty($dayEncounters) || $barAm || $barSoir;
                         <div class="arb-list" id="arb-list-<?= $enc->id ?>">
                             <?php foreach ($enc->arbitrageRows as $arb): ?>
                             <div class="arb-item" data-arb-id="<?= $arb->id ?>">
-                                <span class="arb-name"><?= esc($arb->last_name) ?> <?= esc(member_initials($arb->first_name)) ?>.</span>
+                                <span class="arb-name"><?= esc($arb->last_name) ?> <?= esc(member_initials($arb->first_name)) ?></span>
                                 <?php if ($arb->round): ?>
                                     <i class="far fa-clock arb-rounds" data-toggle="tooltip" title="<?= esc(decodeTours($arb->round)) ?>"></i>
                                 <?php endif; ?>

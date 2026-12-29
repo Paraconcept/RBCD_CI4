@@ -323,7 +323,7 @@ body { overflow-x: clip; }
                     <?php
                       helper('member');
                       $rbcdName = $p->member_id
-                          ? esc($p->last_name . ' ' . member_initials($p->first_name)) . '.'
+                          ? esc($p->last_name . ' ' . member_initials($p->first_name))
                           : esc($p->player_home_name ?? '—');
                       $oppName  = esc($p->opponent_name ?? '');
                     ?>
