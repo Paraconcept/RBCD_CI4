@@ -39,24 +39,6 @@ use App\Models\BarTicketModel; ?>
 
 <div class="card card-outline card-primary" style="max-width:760px">
   <div class="card-header">
-    <h3 class="card-title"><i class="fas fa-undo mr-2"></i>Début d'année</h3>
-  </div>
-  <div class="card-body">
-    <p class="text-muted">
-      Remet le numéro du premier ticket de <?= $year ?> à <b>0001</b>. Aucune vente n'est effacée : si des tickets <?= $year ?> existent déjà,
-      leurs numéros ne sont pas réattribués et la caisse continue après le dernier.
-    </p>
-    <form method="post" action="<?= base_url('admin/caisse/parametres') ?>"
-          onsubmit="return confirm('Remettre le numéro du premier ticket de <?= $year ?> à 0001 ?')">
-      <?= csrf_field() ?>
-      <input type="hidden" name="ticket_start" value="1">
-      <button type="submit" class="btn btn-primary"><i class="fas fa-undo mr-1"></i>Remettre à 0001</button>
-    </form>
-  </div>
-</div>
-
-<div class="card card-outline card-primary" style="max-width:760px">
-  <div class="card-header">
     <h3 class="card-title"><i class="fas fa-coins mr-2"></i>Fond de caisse</h3>
   </div>
   <div class="card-body">
